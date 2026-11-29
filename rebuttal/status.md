@@ -119,3 +119,23 @@ PARSEME closed（Jev，50 句训练句）：中文 34.6 → 55.7，英文 30.8 �
 2. **决定 RST 怎么处理**（见上）。
 3. **决定论文主表用哪套数字**：旧种子旧协议（论文现状）还是新种子新协议。我的建议是主表换成全量测试集上的数字（两套都有全量结果），旧 20-chunk 样本的数字进附录。
 4. **rebuttal 的口径要改**：GEPA 之后，"小模型加流程超过大模型"只能对"未优化的大模型单 prompt"说；对"同样 gold 优化后的大模型"是持平。我会按这个改 `rebuttal.md`，你醒来看一下是否同意。
+
+## 2026-11-29: 100-sentence example reflection, luna cascade, cost (UMR, full test, whole documents)
+
+Reflection skill with examples written into option descriptions, 100 clean training sentences, 3 rounds, Jev 1.13.
+Cascade: questions whose top probability is below tau go to gpt-6-luna; tau chosen on training sentences (zh 0.6, en 0.8).
+
+| system | zh juːmæʧ | zh AnCast | zh test cost | en juːmæʧ | en AnCast | en test cost |
+|---|---|---|---|---|---|---|
+| Jev, seed (V0) | 34.49 | 30.82 | $0.7 | 32.58 | 30.26 | $0.11 |
+| Jev, V3 | 41.80 | 34.20 | $0.7 | 34.21 | 33.25 | $0.14 |
+| Jev V3 + luna cascade | 42.67 | 34.80 | $1.27 | 35.07 | 34.31 | $0.36 |
+| GPT-6.1-sol, one call per document | 18.6–22.6 | 27.9 | $5.2 | 29.3 | 42.6 | $1.32 |
+| Sonnet 5.5 + GEPA prompt | 37.59 | 42.42 | ≈$9 list (estimate; run on subscription) | 39.52 | 50.94 | ≈$2.5 list (estimate) |
+| GEPA prompt on GPT-6.1-sol | 34.27 | 42.81 | ≈$5 | 37.55 | 54.35 | ≈$1.3 |
+
+- 100 sentences did not beat 50 sentences for zh (50 sentences, 3 rounds: 42.36 / 34.59).
+- en: train AnCast 48.0 → 64.0, test 30.3 → 33.3; all 100 clean en training sentences come from one document (english_umr-0004).
+- zh round 3 was cut short in its retry step (disk full); V3 = the edits kept until then.
+- Learning cost: both reflections together about $11.6 of decision-model money (OpenRouter) plus reflector calls on the
+  Claude subscription (not metered). GEPA: 383 Sonnet calls for four tasks, about $236 at list price (about $59 per task).
