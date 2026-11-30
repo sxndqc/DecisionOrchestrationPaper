@@ -166,3 +166,27 @@ training sentences; one proposal per node may edit prompts and code together; pr
 Train: zh mean of juːmæʧ and AnCast, en AnCast. English does not transfer to the test set under any of the four
 reflection strategies tried; cause not found (removing :refer-number, :wiki, :aspect, :refer-person from the output
 changes the test score by less than 0.5). Training cost of one run: zh about $1.4, en about $0.5.
+
+## 2026-11-30: English with training data annotated like the test documents (cross-text protocol)
+
+Why: of the 580 English documents in the training release, 15 are fully annotated; the ones that follow the test
+documents' conventions (news, name nodes unaligned, wiki) are other annotation versions of the test texts. The
+non-overlapping ones are english_umr-0004 (dialogue, 4.6 nodes per sentence) and 0578 / 0579 (name nodes aligned, the
+opposite of the test documents). With 0578 / 0579 in training, reflection learned to align name nodes and lost every
+name triple on the test set (un-aligning the 91 name nodes moves the score from 28.81 back to 31.64).
+
+Protocol: fold A trains on english_umr-0001 + 0003 (landslide, Pope; 37 sentences) and tests on en-0005 + en-0007
+(Putin); fold B trains on english_umr-0005 (29 sentences) and tests on en-0006 + en-0008. Not the shared task's
+standard setting. SkillParseUMR `experiment/orchestration-v2/results/english_crosstext.md`.
+
+| system | fold A juːmæʧ / AnCast | fold B juːmæʧ / AnCast (en-0008) | four documents juːmæʧ | AnCast comp., 3 documents | AnCast sentence F, 4 documents |
+|---|---|---|---|---|---|
+| Jev seed5 (no gold) | 28.05 / 23.25 | 37.61 / 43.89 | 31.91 | 26.02 | 31.96 |
+| Jev, reflected | 31.07 / 23.80 | 39.01 / 36.90 | 34.37 | 25.56 | 31.81 |
+| Sonnet 5.5 untuned | 29.03 / 34.69 | 36.23 / 67.61 | 31.93 | 39.11 | 46.81 |
+| Sonnet 5.5 + GEPA | 34.03 / 38.95 | 46.32 / 77.32 | 39.09 | 44.10 | 55.24 |
+| GPT-6.1-sol untuned | 25.62 / 33.12 | 33.12 / 64.94 | 28.69 | 37.39 | 45.21 |
+| GPT-6.1-sol + Sonnet's GEPA instruction | 30.49 / 40.78 | 45.75 / 76.99 | 36.70 | 45.64 | 56.09 |
+
+en-0008 is the guideline's worked example (the baselines read the whole guideline). On the text it was trained on,
+Sonnet + GEPA scores 54.7 juːmæʧ / 83 AnCast, Jev reflected 35.7 / 30.7.
