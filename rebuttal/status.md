@@ -139,3 +139,30 @@ Cascade: questions whose top probability is below tau go to gpt-6-luna; tau chos
 - zh round 3 was cut short in its retry step (disk full); V3 = the edits kept until then.
 - Learning cost: both reflections together about $11.6 of decision-model money (OpenRouter) plus reflector calls on the
   Claude subscription (not metered). GEPA: 383 Sonnet calls for four tasks, about $236 at list price (about $59 per task).
+
+## 2026-11-30: output inventory against gold, revised reflection (reflect4), second set of 50 sentences
+
+Diagnosis (SkillParseUMR `experiment/orchestration-v2/results/inventory.md`): counting what each system outputs
+against gold by type shows systematic gaps that sentence-by-sentence reflection did not fix. English: 64% of gold
+events produced (58% after the 100-sentence reflection), 57% of :ARGn edges, :mod 3.2x gold. Chinese: and/or nodes
+39% of gold, person/thing 5.4x, identity-91 10 of 86. Most are gold conventions that differ from the guideline
+(English adjectives and derived nouns as PropBank predicates, zh have-org-role-91, unaligned entity types).
+Same questions answered by GPT-6.1-sol and by Jev (20 training sentences): per-question accuracy is about equal;
+role labels are 8-9% of argument errors, boundaries and attachment the rest.
+
+Seed `seeds5` (guideline/resource fixes only: PropBank noun/adjective aliases, :degree, relative clauses kept whole,
+numbered words) and `reflect4.py` (GEPA loop, 50 sentences, 5 rounds x 10; the reflector also reads counts over all
+training sentences; one proposal per node may edit prompts and code together; prompt length capped). Jev 1.13.
+
+| run | train | test juːmæʧ | test AnCast | test cost |
+|---|---|---|---|---|
+| zh seed5 | 37.1 | 34.04 | 29.80 | $0.96 |
+| zh reflect4, baseline's 50 sentences | 45.3 | 40.68 | 35.02 | $1.19 |
+| zh reflect4, another 50 sentences | 40.3 (seed 34.0) | 37.62 | 32.70 | $1.29 |
+| en seed5 | 42.8 | 31.91 | 30.13 | $0.22 |
+| en reflect4, baseline's 50 sentences (0004, 0578, 0579) | 52.0 | 28.81 | 28.02 | $0.27 |
+| en reflect4, another 50 sentences (0004 only, clean) | 55.7 (seed 47.2) | 31.95 | 28.82 | $0.25 |
+
+Train: zh mean of juːmæʧ and AnCast, en AnCast. English does not transfer to the test set under any of the four
+reflection strategies tried; cause not found (removing :refer-number, :wiki, :aspect, :refer-person from the output
+changes the test score by less than 0.5). Training cost of one run: zh about $1.4, en about $0.5.
