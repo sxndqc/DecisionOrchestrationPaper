@@ -190,3 +190,10 @@ standard setting. SkillParseUMR `experiment/orchestration-v2/results/english_cro
 
 en-0008 is the guideline's worked example (the baselines read the whole guideline). On the text it was trained on,
 Sonnet + GEPA scores 54.7 juːmæʧ / 83 AnCast, Jev reflected 35.7 / 30.7.
+
+## 2026-11-30: cascade on the latest reflected versions
+
+Jev -> gpt-6-luna (ChatGPT subscription), tau chosen on the training sentences (juːmæʧ): zh reflect4 best 44.91 without
+cascade, 44.58 / 43.52 / 42.83 at tau 0.6 / 0.7 / 0.8; en fold A 41.28 against 40.65 / 40.16 / 40.39; en fold B 30.83
+against 30.08 / 30.80 / 30.24. No tau is chosen, so the cascade is not applied on the test set. The cascade's gain has
+shrunk from version to version (paper: +1.4 zh, +1.7 en with Haiku; 100-sentence reflection: +0.9 / +0.9 with luna).
