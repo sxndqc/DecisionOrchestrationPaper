@@ -20,7 +20,7 @@ $R$ executes nodes in ordered groups (\emph{waves}), dispatching a rule node in 
 \label{sec:modes}
 Decision nodes have two implementations with the same emit.
 In \textbf{fragment mode}, an LLM reads the skill's instructions and input, uses its available tools, and returns a graph fragment in structured outputs.
-In \textbf{closed mode}, the system uses codes to enumerate options and asks choice, yes/no or graded questions. A decision model returns probabilities over these options, which rules convert into the emit using thresholds in $\Theta$. 
+In \textbf{closed mode}, the system uses code to enumerate options and asks choice, yes/no or graded questions. A decision model returns probabilities over these options, which rules convert into the emit using thresholds in $\Theta$. 
 Both modes log inputs and outputs; closed mode also records options and probabilities.
 
 \paragraph{Cascading}

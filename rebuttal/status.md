@@ -197,3 +197,21 @@ Jev -> gpt-6-luna (ChatGPT subscription), tau chosen on the training sentences (
 cascade, 44.58 / 43.52 / 42.83 at tau 0.6 / 0.7 / 0.8; en fold A 41.28 against 40.65 / 40.16 / 40.39; en fold B 30.83
 against 30.08 / 30.80 / 30.24. No tau is chosen, so the cascade is not applied on the test set. The cascade's gain has
 shrunk from version to version (paper: +1.4 zh, +1.7 en with Haiku; 100-sentence reflection: +0.9 / +0.9 with luna).
+
+## 2026-11-30: few-shot baselines, rebuttal rewritten to the 5,000-character limit
+
+Few-shot baseline: the baseline prompt (whole guideline) plus the same 50 gold training sentences as annotated examples,
+one call per test document, full UMR test set (juːmæʧ / AnCast comprehensive). Claude and OpenAI through subscriptions.
+
+| model | zh untuned -> few-shot | en untuned -> few-shot |
+|---|---|---|
+| Claude Sonnet 5.5 | 24.0 / 32.9 -> 45.6 / 42.5 | 31.9 / 45.4 -> 39.9 / (AnCast reads one of four documents) |
+| GPT-6.1-sol | 22.6 / 30.8 -> 42.2 / 42.0 | 28.7 / 43.6 -> 40.4 / 56.1 |
+
+With the same gold, a few-shot large model is above every procedure of ours on both scorers (ours: zh 40.7 / 35.0).
+List cost of the Sonnet few-shot pass over the Chinese test set: $17.9 (227k prompt tokens per call).
+
+`rebuttal.md` now has one response per reviewer under 5,000 characters (`python3 rebuttal/count.py`), all [PENDING]
+filled; the authoring time `[N]` is the only open item. Corrections to earlier notes: the +1.4 / +1.7 cascade gain is the
+audited seed's V10 on the full test set with gpt-6-luna; the submission's cascade (Claude Haiku 5.5, test samples) gains
++0.5 / +0.8 on V10 and +1.6 / +1.6 on V0. Judge totals against the official scorer: r = 0.79 (zh), 0.74 (en), 44 test runs each.

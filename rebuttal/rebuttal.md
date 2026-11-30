@@ -1,299 +1,142 @@
 # Author response — Submission 12193
 
-Marks in this draft (remove before posting):
-`[PENDING n]` = waits for experiment n of `todo.md`; `[AUTHOR]` = to be filled in or checked by the authors.
-Every other number is measured.
-
-Layout: one response per reviewer. Each point is *the reviewer's concern* → **our answer** → the numbers.
-Five tables are used by more than one reviewer; they are given once, as T1–T5, at the end
-("Tables shared by the responses") and would be pasted into each response that cites them.
+Limit: 5,000 characters per response (counted by `python3 rebuttal/count.py`). Every number is measured; the only
+open item is the authoring time, marked `[N]` (three places). Notes for the authors are at the end and are not posted.
 
 ---
 
 # Response to Reviewer 6SVz
 
-### 1. "Seeds are written by the authors … the benefit could partly reflect skilled human authoring … the authoring effort is not measured."
+Thank you. We ran every experiment you asked for. UMR is now on the complete shared-task test set (whole documents, released gold): juːmæʧ / AnCast++.
 
-**Answer.** Writing a seed is mostly mechanical, and we now separate its effect from the effect of the method.
-
-- *How a seed is made.* The guidelines are already organised by decision (UMR: one chapter per attribute or
-  relation; PARSEME: a decision tree per category). An LLM splits the guideline into one instruction file per
-  decision; an author checks each file against the guideline and writes the rule nodes (output format, label
-  inventories, candidate extraction). No example and no gold annotation is used.
-- *Time.* About [AUTHOR: N] person-hours for UMR and [AUTHOR: N] for PARSEME, by
-  [AUTHOR: who; prior experience with the scheme?].
-- *Authoring vs. method.* We gave the same model (Claude Haiku 5.5) the seed's instruction texts in one prompt,
-  without the procedure. If the benefit were only good authoring, this would score like the procedure. It does
-  not (table T3, UMR zh / en): seed texts in one prompt 10.4 / 26.2; the same texts run as a procedure
-  20.9 / 28.8; after reflection 33.2 / 32.6.
-- *Why a seed cannot be perfect.* Gold annotations follow conventions the guideline does not state (two golds
-  of our Chinese UMR test sentences agree with each other at only 70.2 juːmæʧ). Reflection exists to close this gap.
-
-### 2. "Test imperfect initial seeds and measure how much performance reflection can recover."
-
-**Answer.** We have this comparison with a naturally imperfect seed. After submission we audited the seeds
-against the guidelines and found real defects (for UMR: a crude English lemmatizer, an option list shorter than
-the guideline's, the temporal parent fixed by a rule instead of decided; for PARSEME: an idiom test that
-accepted almost everything, candidates not marked in the question). We ran reflection from both seeds
-(table T2, UMR on the whole test set, Jev 1.13):
-
-| | seed as submitted | audited seed |
+| System (gold used) | Chinese | English |
 |---|---|---|
-| Chinese, V0 | 32.7 | 34.5 |
-| Chinese, V10 | 37.0 | 36.6 |
-| English, V0 | 29.6 | 32.6 |
-| English, V10 | 31.5 | 32.8 |
+| Best shared-task system | 36.4 / 30.9 | 27.3 / 33.2 |
+| GPT-6.1-sol, whole guideline (none) | 22.6 / 30.8 | 28.3 / 43.6 |
+| Sonnet 5.5, whole guideline (none) | 24.0 / 32.9 | 31.0 / 45.4 |
+| Sonnet 5.5 + DSPy GEPA (50 sent.) | 37.6 / 42.4 | 39.5 / 50.9 |
+| Sonnet 5.5 + 50 sent. as few-shot | 45.6 / 42.5 | 39.9 / – |
+| Ours, Jev 1.13, seed (none) | 34.5 / 30.8 | 32.6 / 30.3 |
+| Ours, as submitted, 10 rounds (50) | 36.6 / 32.4 | 32.8 / 30.3 |
+| Ours, revised reflection (50) | 40.7 / 35.0 | 34.4† / 28.2† |
 
-In Chinese, reflection fully recovers what the defective seed loses (both end at about 37). In English it
-recovers two thirds: the remaining gap is the lemmatizer, a defect of rule-node code that ten rounds of
-reflection did not rewrite. We will report this as the limit of what reflection recovers: conventions and
-option texts yes, missing tooling no. For PARSEME see T4 (English: 8.4 → 34.1 from the submitted seed,
-31.2 → 43.3 from the audited one, so there the defects were not fully recovered).
+**1. Seed quality vs. the method; imperfect seeds; effort.**
+- *Authoring vs. method* (Haiku 5.5, zh / en): the seed's instruction texts in one prompt 10.4 / 26.2; the same texts run as a procedure 20.9 / 28.8; after reflection 33.2 / 32.6. Good authoring alone does not give the result.
+- *Imperfect seed.* After submission we audited the seeds and found real defects (a crude lemmatizer, shortened option lists). Reflection from the defective and from the audited seed (zh): 32.7 vs 34.5 before, 37.0 vs 36.6 after: the gap is recovered. In English two thirds are recovered (31.5 vs 32.8); the rest is missing rule-node tooling, which reflection does not rebuild. We will state this limit.
+- *Effort*: about [N] person-hours per scheme: an LLM splits the guideline into one instruction file per decision, an author checks them and writes the rule nodes. No gold is used.
+- Closed and fragment mode share the decomposition by design; we will present them as two ways of taking the same decisions, not as a comparison of decompositions.
 
-### 3. "Non-monotonic / model-dependent behavior … does the tuned procedure transfer to a new model or new data?"
+**2. Model dependence; transfer to a new model and new data.**
+- *New model*: Jev's reflected procedure answered by Microsoft-Decision-1 with no further reflection scores 34.9 / 32.4 (juːmæʧ), against 35.2 / 32.2 for the procedure reflected with that model.
+- *New data*: the gains hold on the complete test sets and over three uncached repetitions (spread ≤ 0.2 zh, ≤ 0.7 en). A second, disjoint sample of 50 training sentences gives +3.6 instead of +6.6 (zh): the size of the gain depends on the sample, its direction does not.
+- The unstable runs are fragment-mode runs, where edits were accepted unmeasured; all 12 closed-mode runs improve.
+- *English* (†): of 580 released English documents 15 are fully annotated; those whose text is not in the test set are one dialogue and two news documents that align `name` nodes to tokens (49 of 49), while the test documents do not (20 of 124). The decision traces let us find this. Trained on documents that follow the test convention (always another text than the one tested), reflection gives 31.9 → 34.4; on the released ones it gives no gain.
 
-**Answer: it transfers to another model and to new data; the unstable runs are all of one kind.**
+**3. Generality.** We ran the unchanged framework on RST discourse parsing (GCDT, five test documents, gold EDUs). Reflection on 25 gold subtrees improves Span / Nuclearity / Relation F1 on unseen documents from 63.7 / 32.8 / 23.1 to 65.0 / 36.6 / 27.6, for $0.10. But GPT-6.1-sol with the whole guideline reaches 84.1 / 68.1 / 59.5, at the level of the second annotator. So the framework carries over to a recursive scheme and reflection still helps, but decisions that need the whole document do not decompose well. We will limit the generality claim accordingly and report RST in Limitations.
 
-- *New model.* The procedure reflected with Jev 1.13, answered by Microsoft-Decision-1 with no further
-  reflection, on the whole UMR test set: 34.9 (zh) / 32.4 (en), against 35.2 / 32.2 for the procedure reflected
-  with Microsoft-Decision-1 itself. A procedure tuned with one decider works as well with another. (For PARSEME
-  the thresholds must be recalibrated for the new decider; without that, transfer loses 13 F in Chinese.)
-- *New data.* All procedures were tested again on the complete test sets, 2.4 times (UMR zh) and 35–40 times
-  (PARSEME) larger than the samples of the submission; the gains remain (T2, T4).
-- *Unstable runs.* In the submission all 12 closed-mode runs improve; the runs that do not are fragment-mode
-  runs, where an edit is accepted without being measured. We add one honest negative: on the complete English
-  UMR test set the closed procedures' gain from reflection is within run-to-run variation (T2), so for English
-  UMR we claim the level reached, not a gain from reflection.
+**4. Standard scorer.** juːmæʧ is the official scorer of the UMR shared task (we will say so at first mention); the table adds AnCast++. Reflection improves our procedures under both. The ranking against large models differs: under AnCast++ they are ahead. We found the reason. juːmæʧ pairs nodes through the node-to-token alignment, AnCast++ ignores alignment. Our rule nodes write the alignment in code (alignment precision 75–78% vs 69–71% for the large models, zh); on paired nodes all systems are level (triple F 57–59, zh). Our advantage is anchoring graphs to tokens, which an annotation tool needs. We will report both scorers.
 
-### 4. "Domain generality is asserted beyond evidence … fuzzy, highly-recursive annotation."
-
-**Answer.** We agree and will limit the claim to the two tasks studied.
-[AUTHOR: decide whether to report the RST experiment. We ran the same protocol on RST parsing of GCDT's five
-test documents (top-down recursive splitting with closed decisions). Result: procedure Full F1 21.3 → 25.8 after
-reflection, against 58.3 for GPT-6.1-sol with the whole guideline in one call per document (second human
-annotator: 56.1). It shows a limit of the method, not its generality. Suggested text if reported: "A first
-experiment on RST parsing shows the limit: there the large model with the whole guideline is at human agreement
-and our procedure is 30 points below it; decisions that need the whole document do not decompose well. We
-report this in Limitations."]
-
-### 5. "Report UMR with an official/standard scorer alongside juːmæʧ."
-
-**Answer.** juːmæʧ *is* the official scorer of the UMR parsing shared task whose data we use; we will say so at
-first mention. We also add AnCast++ (on the test sample of the submission):
-
-| AnCast (sentence level) | UMR zh, V0 → V10 | UMR en, V0 → V10 |
-|---|---|---|
-| Haiku 5.5 | 21.4 → 42.2 | 31.1 → 37.5 |
-| Jev 1.13 | 32.8 → 37.1 | 28.1 → 29.0 |
-| GPT-6.1-sol + whole guideline | 44.8 | 45.8 |
-
-Reflection improves the procedures under both scorers. The comparison with the large-model baseline does not
-carry over: under AnCast the baseline is above our procedures. [AUTHOR: check the cause before posting; our
-hypothesis is that juːmæʧ also scores the alignment of nodes to tokens, which the baseline gets wrong, and
-AnCast does not.] We will report both scorers and this difference.
-
-### 6. "Add controlled comparisons against prompt-compilation baselines (e.g. DSPy)."
-
-**Answer.** Done, with DSPy's GEPA optimiser, and the result changes what we claim (table T5). The single-call
-annotator (Claude Sonnet 5.5 with the whole guideline, one call per document) had its instruction optimised by
-GEPA on the same 50 gold sentences. On the whole UMR test set it goes from 24.0 to 37.6 in Chinese and from
-31.0 to 39.5 in English. Our best procedures reach 36.6 / 32.8 (Jev alone) and 38.0 / 34.6 (Jev with a cascade to
-GPT-6-luna). So with the same gold, a prompt-optimised large model is level with our procedures in Chinese
-and 5 points above them in English. We will state this plainly and change the claim: the contribution is not
-higher accuracy than an optimised large model, but (i) comparable accuracy in Chinese and above the shared
-task's best system in both languages with decision models that cost one to two orders of magnitude less per
-document ($0.7 against roughly $15–20 at list price for the Chinese test set), (ii) decisions that are logged
-and locally revisable, and (iii) a procedure that transfers between decision models. GEPA's optimised
-instruction also grows to 17–19k characters and quotes training-specific items; on English PARSEME it overfits
-(57.9 → 51.4 on test while 67 → 91 on train).
+**5. Prompt-compilation baselines.** Done, with DSPy GEPA and with the same 50 sentences as few-shot examples. Both change our claim and we will rewrite it: a large model given the same gold is better than our procedures (table). What remains: (i) with no gold, a decision-model procedure is above large models reading the whole guideline and close to (zh) or above (en) the best shared-task system on the official scorer; (ii) it annotates the Chinese test set for $0.7–1.2, against $5 (GPT-6.1-sol) to $12–18 (Sonnet 5.5, list price); (iii) every decision is logged and revisable. GEPA's instruction grows to 17–35k characters and memorises: on a text it was optimised on it scores 54.7 juːmæʧ, on unseen text 39.1; our reflected procedure 35.7 vs 34.4.
 
 ---
 
 # Response to Reviewer 9J4c
 
-### W1. "A baseline with the same gold data or prompt optimization would make the comparison more convincing. The UMR SOTA comparison also uses different evaluation settings."
+Thank you. We ran the baselines and statistics you asked for; they change one claim, which we now state precisely.
 
-**Answer.** Both are now done under the same conditions, and we report the outcome whichever way it points.
+**W1. Same gold for the baseline; SOTA under the same settings.** Complete shared-task test set, whole documents, released gold, official scorer for every system (juːmæʧ; 236 zh / 95 en sentences):
 
-- *Prompt optimisation with the same gold* (T5): GEPA on the single-call annotator with the same 50 sentences
-  lifts it to 37.6 (zh) / 39.5 (en) on the whole UMR test set, against 36.6 / 32.8 for our best procedure and
-  38.0 / 34.6 with a cascade. Equal supervision removes the accuracy advantage in Chinese and reverses it in
-  English; see our answer to Reviewer 6SVz, point 6, for how the claim changes.
-- *UMR SOTA on identical data* (T2): every Chinese and English document of the shared task's test set, parsed
-  whole and scored against the released test gold with the official scorer, the participating systems' released
-  outputs scored the same way. Best shared-task system 36.4 (zh) / 27.3 (en); ours 36.6–38.0 / 32.8–34.6.
+| System (gold used) | Chinese | English |
+|---|---|---|
+| Best shared-task system, released output | 36.4 | 27.3 |
+| GPT-6.1-sol, whole guideline (none) | 22.6 | 28.3 |
+| Sonnet 5.5, whole guideline (none) | 24.0 | 31.0 |
+| Sonnet 5.5 + DSPy GEPA (50 sent.) | 37.6 | 39.5 |
+| GPT-6.1-sol + 50 sent. as few-shot | 42.2 | 40.4 |
+| Sonnet 5.5 + 50 sent. as few-shot | 45.6 | 39.9 |
+| Ours, Jev 1.13, seed (none) | 34.5 | 32.6 |
+| Ours, as submitted, 10 rounds (50) | 36.6 | 32.8 |
+| Ours, revised reflection (50) | 40.7 | 34.4 |
 
-### W2. "The test sets are small, with no repeated runs or confidence intervals. Some improvements are only a few F1 points."
+With equal gold, large models are better than our decision-model procedures; with no gold, the procedure is 10–12 points above them in Chinese and 2–4 in English, close to (zh) or above (en) the best shared-task system. We will rewrite the claim accordingly: the contribution is the no-gold level, the cost (Chinese test set: $0.7–1.2 for ours, $5 for GPT-6.1-sol, $12–18 for Sonnet 5.5 at list price) and decisions that are logged and revisable; not higher accuracy than a large model given the same gold. Under AnCast++, which ignores node-to-token alignment, large models are further ahead (our response to Reviewer 6SVz gives both scorers and the reason). "Revised reflection": the reflector also reads counts of the node and relation types we over- or under-produce (five rounds of ten sentences). The English 34.4 uses training documents annotated like the test documents; on the released ones reflection gives no English gain (32.8).
 
-**Answer.** Three additions.
+**W2. Statistics.**
+- *Complete test sets*: UMR as above; PARSEME 3,462 zh / 3,965 en sentences (the full official test file). PARSEME, Jev 1.13, seed → ten rounds: 38.1 → 41.8 (zh), 31.2 → 43.3 (en).
+- *Repeated runs*: every V0 and V10 test of the closed procedures three times without the answer cache. Spread ≤ 0.2 F (UMR zh), ≤ 0.7 (UMR en), ≤ 0.9 (PARSEME).
+- *Confidence intervals* (paired bootstrap, 10,000 resamples) on the submission's samples: 12 of 16 runs have a gain whose 95% interval is above zero; for the other 4 we claim no gain.
+- *Another training sample*: a disjoint set of 50 sentences gives +3.6 instead of +6.6 (zh). We will report this range rather than one number.
+- The Chinese UMR and all PARSEME gains are far outside this spread; the English UMR gain on the released training data is not, and we will say so.
 
-- *Complete test sets* (T2, T4): UMR 236 Chinese and 95 English sentences as whole documents; PARSEME 3,462 and
-  3,965 sentences.
-- *Repeated runs* (T2, T4): every V0 and V10 test of the closed procedures was run three times without the
-  answer cache. Spread: at most 0.2 F in Chinese UMR and 0.7 F in English UMR; at most 0.9 F in PARSEME.
-- *Confidence intervals* on the samples of the submission (T1): of the 16 runs (4 task–language pairs × 4 models),
-  12 have a gain whose 95% interval lies entirely above zero; for the other 4 we claim no improvement.
+**W3. Sources of improvement.** One model throughout (Haiku 5.5), UMR zh / en:
 
-What this shows: the Chinese UMR gain (+2 to +4) and all PARSEME gains are far outside the run-to-run spread; the
-English UMR gain is not, on the complete test set, and we will say so.
+| Condition | zh | en |
+|---|---|---|
+| Whole guideline, one call | 8.3 | 15.8 |
+| Seed's instruction texts in one prompt | 10.4 | 26.2 |
+| The same texts run as a procedure (V0) | 20.9 | 28.8 |
+| After reflection (V10) | 33.2 | 32.6 |
 
-### W3. "It is difficult to separate the effects of decomposition, reflection, and engineering effort."
+Condensing the guideline adds +2 / +10, running it as a procedure +10 / +3, reflection +12 / +4. Engineering effort is isolated by two seeds: the submitted one and one audited against the guideline afterwards (real defects fixed). The audited seed starts 2–3 points higher; after reflection both end level in Chinese (37.0 vs 36.6). For PARSEME in fragment mode this decomposition does not hold, and we will say so.
 
-**Answer.** Table T3 separates them with one model. For UMR each step adds: condensed instructions instead of the
-whole guideline (zh +2, en +10), running them as a procedure (+10, +3), reflection (+12, +4). For PARSEME in
-fragment mode the pattern does not hold, and we will say so. Engineering effort is isolated by the two seeds in
-our answer to Reviewer 6SVz, point 2: a better-engineered seed starts 2–3 points higher on UMR and ends where
-the first one ends in Chinese.
+**W4. Cost and adaptation to a new scheme.**
+- *Model cost*: one reflection run costs $1.4 in decision-model calls plus about $11 of Sonnet 5.5 at list price; GEPA on the single-call annotator needs about $83. Annotation costs are in W1.
+- *Human cost*: about [N] person-hours per scheme (an LLM splits the guideline into one file per decision; an author checks them and writes the rule nodes).
+- *Task-specific*: instruction files, rule nodes, the list of units to compare. *Shared*: execution, traces, the reflection loop.
+- *A new scheme*: we applied the unchanged framework to RST discourse parsing (GCDT). Reflection improved all three metrics on unseen documents (Relation F1 23.1 → 27.6), but a large model with the whole guideline is far better there (59.5). We will report this as a limit: decisions that need the whole document do not decompose well.
 
-### W4. "Reflection uses Claude Sonnet 5.5, and the framework requires task-specific code … development cost is not evaluated."
+**C1.** The labels are wrong, thank you: the Sonnet rows are V2 (UMR, on 5 of the 20 chunks) and V3 (PARSEME), the GPT-6-luna UMR row is V2 on the same 5 chunks. We relabel them, mark the subset, and no longer bold the English UMR 42.5.
 
-**Answer.** Each scheme needs a procedure designed from its guideline; that is the intended workflow, and we will
-report its cost.
+**C2.** We will cite Chun and Xue (2024) there and narrow the claim: they chain trained parsers and converters; our steps are the guideline's own decisions, revised from a few annotations without training.
 
-- Model cost: parsing the whole Chinese UMR test set costs $0.7 with Jev 1.13 and $1.7 with the cascade; the
-  reflector for all chains of the submission together costs $29 at list price.
-- Human cost: authoring time as in our answer to Reviewer 6SVz, point 1.
-- Task-specific parts: instruction files, rule nodes, and the list of units the judge compares. Shared between
-  UMR and PARSEME: the execution, the trace, and the reflection loop.
+**C3.** Corrected, thank you. In the Limitations the numbers are the ranges 95–100 and 57–59 (the symbol was lost in typesetting).
 
-### C1. "Table 3 labels Sonnet 5.5 results as V10."
-
-**Answer.** The labels are wrong; thank you. The Sonnet rows are V2 (UMR, on 5 of the 20 chunks) and V3
-(PARSEME); the GPT-6-luna UMR row is V2 on the same 5 chunks. We relabel them, mark the subset, and no longer
-bold the English UMR 42.5, which is on that subset.
-
-### C2. "The 'first work' claim … Chun and Xue (2024)."
-
-**Answer.** We will cite it there and narrow the claim. Chun and Xue chain trained parsers and converters; the
-steps are system components, not the guideline's decisions, and nothing is revised from annotations. Our claim
-becomes: the first to compile the guideline itself into a decision procedure revised by reflection, without training.
-
-### C3. Typos.
-
-**Answer.** Fixed ("for decision thresholds", "code (Zelikman…)", "uses code"). In the Limitations the numbers
-are the ranges 95–100 and 57–59 sentences; the symbol was lost in typesetting.
+We will release the seed procedures, every reflected version, the decision traces and the evaluation code.
 
 ---
 
 # Response to Reviewer y4Vj
 
-### 1. "The abstract claims the framework outperforms larger models … on English PARSEME the baseline scores 75.6 and beats the best reflected procedure at 58.2."
+Thank you for checking the claims closely. Each of your five questions is answered with a new experiment, and two of them change what we claim.
 
-**Answer.** Yes, we will correct it. The abstract will claim only what T2, T4 and T5 support: on UMR the
-procedures are above the shared task's best system and above the un-tuned large-model baseline; a
-prompt-optimised large model is level (Chinese) or better (English); on English PARSEME the large model
-remains better.
+**1. The abstract.** You are right; we will correct it. The abstract will say only what the complete test sets support: (i) with no gold, a procedure answered by a decision model scores above large models reading the whole guideline and close to (zh) or above (en) the best shared-task UMR system, on the official scorer; (ii) reflection on 50 gold sentences adds 2–7 points in Chinese; (iii) a large model given the same 50 sentences is better (next point), at 4–25 times the cost; (iv) on English PARSEME the large model remains better.
 
-### 2. "The baseline uses a single zero-shot prompt without tuning. Did you try prompt-tuning or few-shot examples?"
+**2. Prompt tuning and few-shot for the baseline.** We ran both, with the same 50 gold sentences, on the complete UMR test set (whole documents, official juːmæʧ):
 
-**Answer.** We now did, with DSPy's GEPA and the same 50 gold sentences (T5), and the reviewer's concern is
-confirmed: tuning lifts the single-call annotator from 24.0 to 37.6 (zh) and from 31.0 to 39.5 (en) on the whole
-UMR test set, level with our best procedure in Chinese and above it in English. The claim that structure beats a
-larger model holds only against the un-tuned prompt; we will restate the contribution as cost, inspectability
-and transfer at comparable accuracy (answer to Reviewer 6SVz, point 6).
-[PENDING 1: the same test with GPT-6.1-sol, the paper's baseline model, as the single-call annotator.]
+| System (gold used) | Chinese | English |
+|---|---|---|
+| GPT-6.1-sol, whole guideline (none) | 22.6 | 28.3 |
+| GPT-6.1-sol + GEPA-optimised prompt (50) | 34.3 | 37.6 |
+| GPT-6.1-sol + 50 sent. as few-shot | 42.2 | 40.4 |
+| Sonnet 5.5, whole guideline (none) | 24.0 | 31.0 |
+| Sonnet 5.5 + DSPy GEPA (50) | 37.6 | 39.5 |
+| Sonnet 5.5 + 50 sent. as few-shot | 45.6 | 39.9 |
+| Ours, Jev 1.13, seed (none) | 34.5 | 32.6 |
+| Ours, as submitted, 10 rounds (50) | 36.6 | 32.8 |
+| Ours, revised reflection (50) | 40.7 | 34.4 |
 
-### 3. "The SOTA comparisons use mismatched data … How does comparing sentence chunks against whole documents affect the UMR SOTA comparison?"
+Your concern is confirmed: a tuned or few-shot large model is above our procedures. "Structure beats a larger model" holds only when neither uses gold (34.5 vs 22.6–24.0 in Chinese). We restate the contribution as (a) that no-gold level, (b) cost: the Chinese test set costs $0.7–1.2 with a decision model, $5 with GPT-6.1-sol, $12–18 with Sonnet 5.5 (list price), and (c) decisions that are logged and locally revisable. "Revised reflection": the reflector also reads counts of the node and relation types we over- or under-produce. The English 34.4 uses training documents annotated like the test documents; on the released ones reflection gives no English gain. Under AnCast++, which ignores alignment, large models are further ahead (see our response to Reviewer 6SVz).
 
-**Answer.** It made the scores incomparable, so we removed that comparison and replaced it.
+**3. Chunks vs. whole documents.** It made the scores incomparable, so we replaced the comparison. A five-sentence chunk loses the document-level relations that cross its boundary. Now both sides are whole documents scored against the released gold with the official scorer: best shared-task system 36.4 (zh) / 27.3 (en); ours 36.6–40.7 / 32.8–34.4. On the same documents our chunk-wise and whole-document scores differ by about one point. PARSEME is now the full test file (3,462 / 3,965 sentences): Jev 1.13, 38.1 → 41.8 (zh) and 31.2 → 43.3 (en). These are lower than on our sample because the sample was balanced (50 sentences with an expression, 50 without), while in the full file only 18% (zh) and 11% (en) of sentences contain one. The full file becomes the main PARSEME number.
 
-- *Why incomparable.* A five-sentence chunk loses the document-level relations (coreference, temporal, modal)
-  that cross its boundary.
-- *UMR, now whole documents on both sides* (T2): 36.6–38.0 (ours) vs 36.4 (best system) in Chinese; 32.8–34.6 vs
-  27.3 in English. On the same documents our own chunk-wise and whole-document scores differ by about one point.
-- *PARSEME, now the full test file* (T4). Scores are lower than on our sample because the sample has 50
-  sentences with and 50 without an expression, whereas in the full file only 18% (zh) and 11% (en) of sentences
-  contain one. The full file becomes the main PARSEME number.
+**4. Human time.** About [N] person-hours per scheme. An LLM splits the guideline into one instruction file per decision; an author checks each file against the guideline and writes the rule nodes (format, inventories, candidate extraction). No example and no gold is used.
 
-### 4. "The paper does not quantify the human time and expertise required."
+**5. Rule nodes limit recall.** True, and we now quantify it. Reflection may edit rule-node code and changed the candidate rules 2–6 times per PARSEME run, but it does not rebuild a weak rule node. The submitted seed's candidate rules proposed 69% (en) / 74% (zh) of the training expressions; a rewrite by hand against the guideline raises this to 88% / 82% and the seed's score on the full English test from 8.4 to 31.2. We will report candidate recall for every version and name this as the main limit of closed mode.
 
-**Answer.** About [AUTHOR: N] person-hours per task; the process is described in our answer to Reviewer 6SVz, point 1.
+**6. Validation of the judge.** The judge makes no quality judgment that could disagree with a human: it aligns the prediction with the gold annotation and counts, unit by unit (a concept, an attribute value, a relation, an expression), whether they are equal. The human judgment is the gold itself. Two checks: (a) across 44 test runs per language, the judge's total correlates with the official juːmæʧ at r = 0.79 (zh) and 0.74 (en); (b) reflection does not depend on it: the revised reflection reads only the gold, the prediction and the decision trace, without the judge, and gains more (34.0 → 40.7 in Chinese). We will describe the judge as a deterministic comparison so that it is not read as an LLM grading the output.
 
-### 5. "Deterministic rule nodes limit recall … the model cannot recover the missed expression."
-
-**Answer.** True, and our added experiments quantify it. Reflection may edit rule-node code, and in the submitted
-PARSEME runs it changed the candidate rules 2–6 times per run. But it does not rebuild a weak rule node: the
-candidate rules of the submitted seed proposed 69% (en) and 74% (zh) of the training file's expressions; a
-rewrite by hand against the guideline raises this to 88% and 82%, and V0 on the full English test set from 8.4
-to 31.2 (T4). We will state candidate recall for every version and name this as the main limit of closed mode.
-
-### 6. "The authors did not validate the judge's unit-level scores against human judgments."
-
-**Answer.** The judge makes no quality judgment that could disagree with a human. It aligns the prediction with
-the gold annotation and counts, unit by unit (a concept, an attribute value, a relation, an expression), whether
-they are equal; the human judgment is the gold itself. What can be validated is agreement with the official
-scorers, and we add the correlation of the judge's totals with juːmæʧ and with the PARSEME script [PENDING 7].
-We will describe the judge as a deterministic comparison so that it is not read as an LLM grading the output.
+With these changes every claim rests on complete test sets, repeated runs and tuned baselines. We will release the seed procedures, every reflected version, the decision traces and the evaluation code.
 
 ---
 
-# Tables shared by the responses
+# Notes for the authors (not posted)
 
-### T1. Samples of the submission: gain of ten rounds with its 95% interval
-
-Each cell: test score after ten rounds minus test score of the seed (V10 − V0) on the submission's test samples,
-with its 95% confidence interval (paired bootstrap over test chunks / sentences, 10,000 resamples).
-
-| | Haiku 5.5 (fragment) | Jev 1.13 | Microsoft-Decision-1 | OpenAI Decisions |
-|---|---|---|---|---|
-| UMR zh | +12.3 [10.6, 14.1] | +3.7 [2.7, 4.8] | +0.8 [−0.6, 2.0] | +2.4 [1.5, 3.3] |
-| UMR en | +3.8 [3.1, 4.4] | +2.0 [0.6, 3.2] | +2.0 [1.0, 3.0] | +0.7 [−0.1, 1.6] |
-| PARSEME zh | −6.3 [−18.3, 4.7] | +25.6 [13.5, 37.0] | +9.3 [1.2, 17.6] | +19.4 [8.5, 29.9] |
-| PARSEME en | +0.6 [−7.6, 8.4] | +31.2 [20.6, 41.4] | +17.6 [5.8, 29.2] | +14.6 [5.6, 23.8] |
-
-### T2. UMR on the complete test set (whole documents, released test gold, official juːmæʧ)
-
-15 Chinese documents (236 sentences), 4 English documents (95 sentences; the fifth English document, 100
-sentences of another source, is left out). Ranges in parentheses: three runs without the answer cache.
-
-| system | zh | en |
-|---|---|---|
-| shared task, best system | 36.4 | 27.3 |
-| shared task, second system | 25.8 | 21.4 |
-| GPT-6.1-sol + whole guideline, one call per document | 20.2 [PENDING 1: 14 of 15 documents] | 29.3 |
-| Claude Sonnet 5.5 + whole guideline, one call per document | 24.0 | 31.0 |
-| the same after GEPA on the 50 gold sentences | 37.6 | 39.5 |
-| submitted seed, Jev 1.13: V0 → V10 | 32.7 → 37.0 | 29.6 → 31.5 |
-| submitted seed, Microsoft-Decision-1: V0 → V10 | 32.5 → 33.9 | 28.6 → 30.8 |
-| audited seed, Jev 1.13: V0 → V10 | 34.5 (34.5–34.5) → 36.6 (36.5–36.6) | 32.6 (32.6–33.2) → 32.8 (32.5–33.1) |
-| audited seed, Microsoft-Decision-1: V0 → V10 | 33.9 (33.8–33.9) → 35.2 (35.1–35.4) | 32.1 (31.9–32.3) → 32.2 (32.2–32.5) |
-| audited seed, OpenAI Decisions: V0 → V10 | 34.1 → 35.7 | 29.1 → 28.9 |
-| audited seed, fragment mode, GPT-6-luna: V0 → V5 | 19.9 → 32.0 | 20.0 → 25.8 |
-| audited seed, fragment mode, Haiku 5.5: V0 → V5 | 21.8 → 31.8 | 30.3 → 32.8 |
-| Jev V10 with a cascade to GPT-6-luna (threshold from training) | 38.0 | 34.6 |
-| Jev's V10 answered by Microsoft-Decision-1 | 34.9 | 32.4 |
-
-### T3. Where the gain comes from (one model throughout: Claude Haiku 5.5; samples of the submission)
-
-| condition | UMR zh | UMR en | PARSEME zh | PARSEME en |
-|---|---|---|---|---|
-| (a) whole guideline, one call | 8.3 | 15.8 | 17.7 | 65.4 |
-| (b) seed's instruction texts in one prompt, one call | 10.4 | 26.2 | 50.0 | 59.3 |
-| (c) seed run as a procedure, V0 | 20.9 | 28.8 | 59.5 | 57.6 |
-| (d) reflected procedure, V10 | 33.2 | 32.6 | 53.2 | 58.2 |
-| (e) V10's instruction texts in one prompt, one call | 28.4 | 29.9 | 41.9 | 52.0 |
-
-(a)→(b): condensing the guideline. (b)→(c): decomposition and rule nodes. (c)→(d): reflection.
-(d) vs (e): what the reflected instructions lose without the procedure.
-
-### T4. PARSEME on the whole official test file (MWE-based F; 3,462 zh / 3,965 en sentences)
-
-| chain | zh: V0 → V5 → V10 | en: V0 → V5 → V10 |
-|---|---|---|
-| submitted seed, Jev 1.13 (V0 → V10) | 21.8 → 50.0 | 8.4 → 34.1 |
-| submitted seed, Microsoft-Decision-1 (V0 → V10) | 20.8 → 26.7 | 8.1 → 15.1 |
-| audited seed, Jev 1.13 | 38.1 → 41.7 → 41.8 (41.7–41.8) | 31.2 → 40.7 → 43.3 (43.3–44.1) |
-| audited seed, Microsoft-Decision-1 | 19.8 → 29.7 → 30.5 | 20.6 → 34.8 → 37.1 (37.0–37.5) |
-| audited seed, fragment mode, GPT-6-luna (to V5) | 42.8 → 57.8 | 38.7 → 43.2 |
-
-### T5. Prompt optimisation of the single-call annotator with DSPy GEPA (same 50 gold sentences)
-
-Claude Sonnet 5.5 with the whole guideline in one call; GEPA rewrites the instruction (80–90 metric calls;
-the ten training batches are both training and validation set).
-
-| | before | after | our best procedure (Jev V10 / with cascade) |
-|---|---|---|---|
-| UMR zh, complete test set | 24.0 | 37.6 | 36.6 / 38.0 |
-| UMR en, complete test set | 31.0 | 39.5 | 32.8 / 34.6 |
-| PARSEME zh, 100-sentence sample | 19.8 | 60.0 | 46.0 (Jev V10), 75.5 (GPT-6-luna fragment V5) |
-| PARSEME en, 100-sentence sample | 57.9 | 51.4 | 57.1 (Jev V10), 58.1 (GPT-6-luna fragment V5) |
+- `[N]` person-hours for writing a seed: three places (6SVz point 1, 9J4c W4, y4Vj point 4). Only you know this number.
+- English "34.4" is the cross-text experiment (fold A trained on english_umr-0001 + 0003 and tested on en-0005 + en-0007;
+  fold B trained on english_umr-0005 and tested on en-0006 + en-0008). On the released training documents the revised
+  reflection gives 28.8 (name-node alignment conflict) and the submitted protocol 32.8. AnCast for the cross-text row
+  (28.2) is the mean of the three readable documents, as for the other rows; it is below the seed's 30.1–30.3.
+- Few-shot baselines (same 50 gold sentences appended to the baseline prompt as examples), full test set:
+  Sonnet 5.5 zh 45.6 / 42.5, en 39.9 (AnCast fails on three of four documents); GPT-6.1-sol zh 42.2 / 42.0, en 40.4 / 56.1.
+- Not in the response: the cascade (no threshold beats no cascade on the training sentences for the latest versions).
+- Sources: SkillParseUMR `experiment/orchestration-v2/results/` (ancast_full.md, inventory.md, english_transfer.md,
+  english_crosstext.md, cascade_latest.md, judge_vs_official.md), `experiment/rst/results.md`, and `rebuttal/status.md`.

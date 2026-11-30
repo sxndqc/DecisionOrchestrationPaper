@@ -1,5 +1,11 @@
 # Rebuttal 实验 TODO 与开销估算（2026-11-26）
 
+> 状态（2026-11-30）：本表是 11-26 的计划，已过时。实际完成情况见 `status.md`。rebuttal 里的 [PENDING] 已全部填完：
+> #1 改为 GEPA（Sonnet 优化的 prompt 换到 GPT-6.1-sol）；#2 few-shot 已在全量 UMR 测试集上跑完（Sonnet、GPT-6.1-sol）；
+> #3 全量测试与三次重复已完成；#4 GEPA 已完成；#5 未做受控破坏实验，用“原种子对审计后种子”代替；#6 选了 RST，已完成；
+> #7 judge 与官方分数的相关已算（UMR r = 0.79 / 0.74）。仍需作者填写的只有种子编写人时（rebuttal 里 3 处 `[N]`）。
+
+
 单价来自已跑的记录（`SkillParseUMR/experiment/orchestration-v2/runs/**/score.json` 的 cost）：
 
 | 调用 | 实测单价 |
