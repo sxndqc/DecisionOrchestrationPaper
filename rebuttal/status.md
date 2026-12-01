@@ -322,3 +322,51 @@ for every system, an empty coreference cluster in the gold):
   5 public documents than on the 10 new ones.
 - Before writing the first seed I had seen the annotation of the first training sentence and the role-label shares of
   the training and test files. Not in `rebuttal.md`.
+
+## 2026-12-01: what reflection changes and where it stops; the cascade; which decision is wrong most often
+
+Chinese, reflect4 (seeds5 -> V03, test 34.04 -> 40.68). SkillParseUMR `experiment/orchestration-v2/results/reflection_analysis.md`,
+`code/decision_errors.py`.
+
+- Added: prompt text 26.1k -> 41.7k characters, 105 option descriptions rewritten, 3 options added and 3 removed of 332,
+  ten thresholds changed, +110 / -42 lines of code. In the output: and / or nodes 98 -> 217 (gold 276), individual-person
+  0 -> 119 (100), aspect performance 261 -> 541 (414).
+- Removed: document-level coreference 707 -> 74 (gold 68), invented person / thing nodes 363 -> 101 (50), aspect process
+  303 -> 151 (26), aligned nodes 3782 -> 3600 (3231).
+- Where the gain is: correct triples 4765 -> 5629 with about the same number predicted. By the judge: entity concept or
+  type +296, aspect +103, non-core relation labels +95, modal relations +74; spurious coreference 949 -> 116.
+- Where it is not: core arguments of events 166 -> 206 correct (402 still lost), dependents of entities 114 -> 145 (812),
+  reentrancy 46 -> 51 (564), temporal relations 117 -> 162 (1066), event senses 848 -> 855 (231 wrong).
+- Training sentences 37.4 -> 49.2 (sentence level), test 34.0 -> 40.5. Gold types a named person as individual-person 15
+  times and person 5 times in training; the reflector changed that rule in every round.
+- Decisions against gold on the 50 training sentences, right before -> after reflection (wrong answers after):
+  predicate.role 44% -> 52% (258, a third of all wrong answers), sent_type.type 68% -> 71% (136), np_phrase.mod 30% -> 33%
+  (116), predicate.head 68% -> 70% (80), predicate.aspect 56% -> 67% (61), np_phrase.head 61% -> 64% (59),
+  predicate.concept 75% -> 73% (58). predicate.role is 77% right when the clause it is asked about is the gold clause and
+  38% when the piece and the gold clause differ (59% of its questions): the loss comes from the cut above it.
+- Cascade on the reflected version (training, tau 0.6, gpt-6-luna): 398 answers changed, 509 of 2,279 tree nodes are a
+  different piece, 10 sentences better, 13 worse, 27 unchanged; 44.91 -> 44.58. A cascade answer is a hard choice while
+  ten thresholds were set on Jev's probabilities (read from the code, not tested separately).
+
+## 2026-12-01: baselines with small annotator models (Haiku 5.5, gpt-6.1-terra, gpt-6-luna)
+
+Same 50 training sentences, full test sets, subscriptions only; juːmæʧ / AnCast comprehensive. GEPA optimised with each
+model as the annotator (reflection Sonnet 5.5, budget 80). SkillParseUMR `results/small_models.md`.
+
+| annotator | zh guideline | zh + GEPA | zh + few-shot | en guideline | en + GEPA | en + few-shot |
+|---|---|---|---|---|---|---|
+| Sonnet 5.5 | 24.0 / 32.9 | 37.6 / 42.4 | 45.6 / 42.5 | 31.9 / 45.7 | 39.5 / 50.9 | 39.9 / 52.3 |
+| GPT-6.1-sol (Sonnet's GEPA instruction) | 22.6 / 30.8 | 34.3 / 42.8 | 42.2 / 42.0 | 28.7 / 43.7 | 37.5 / 54.4 | 40.4 / 56.1 |
+| Haiku 5.5 | 10.7 / 17.7 | 30.4 / 33.9 | 26.6 / 33.2 | 27.6 / 41.8 | 33.9 / 48.4 | 24.8 / 37.2 |
+| gpt-6.1-terra | 14.2 / 28.2 | 26.9 / 43.7 | 30.9 / 39.1 | 19.0 / 41.4 | 29.7 / 53.1 | 34.1 / 52.4 |
+| gpt-6-luna | 5.1 / 14.9 | 14.8 / 26.8 | 22.6 / 33.8 | 11.8 / 40.8 | 11.0 / 43.8 | 11.1 / 46.9 |
+| ours, Jev 1.13 reflected | | | 40.7 / 35.0 | | | 34.4 / 28.2 (cross-text) |
+
+- Chinese: no small model reaches the procedure on juːmæʧ (best 30.9 against 40.7); on AnCast gpt-6.1-terra is above it
+  (39.1 to 43.7 against 35.0), Haiku and gpt-6-luna below.
+- English: on juːmæʧ gpt-6.1-terra few-shot (34.1) and Haiku + GEPA (33.9) are level with the procedure (34.4); on AnCast all
+  three small models are far above it (37 to 53 against 28).
+- gpt-6-luna on English: wrong token alignment (aligned token sets 36 to 45) and, in two of three runs, en-0006 without a
+  usable graph; AnCast sees neither. gpt-6.1-luna is not on the ChatGPT subscription.
+- Arapaho (juːmæʧ, guideline -> few-shot): Haiku 7.0 -> 27.0, gpt-6-luna 0.9 -> 3.5, gpt-6.1-terra 0.0 -> 12.3 (it declines to
+  annotate from the words alone). Ours 30.6. Not in `rebuttal.md`.
