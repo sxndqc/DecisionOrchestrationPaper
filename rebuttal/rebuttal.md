@@ -15,7 +15,7 @@ Thank you. We ran every experiment you asked for. UMR is now on the complete sha
 | GPT-6.1-sol, whole guideline (none) | 22.6 / 30.8 | 28.3 / 43.6 |
 | Sonnet 5.5, whole guideline (none) | 24.0 / 32.9 | 31.0 / 45.4 |
 | Sonnet 5.5 + DSPy GEPA (50 sent.) | 37.6 / 42.4 | 39.5 / 50.9 |
-| Sonnet 5.5 + 50 sent. as few-shot | 45.6 / 42.5 | 39.9 / – |
+| Sonnet 5.5 + 50 sent. as few-shot | 45.6 / 42.5 | 39.9 / 52.3 |
 | Ours, Jev 1.13, seed (none) | 34.5 / 30.8 | 32.6 / 30.3 |
 | Ours, as submitted, 10 rounds (50) | 36.6 / 32.4 | 32.8 / 30.3 |
 | Ours, revised reflection (50) | 40.7 / 35.0 | 34.4† / 28.2† |
@@ -136,7 +136,7 @@ With these changes every claim rests on complete test sets, repeated runs and tu
   reflection gives 28.8 (name-node alignment conflict) and the submitted protocol 32.8. AnCast for the cross-text row
   (28.2) is the mean of the three readable documents, as for the other rows; it is below the seed's 30.1–30.3.
 - Few-shot baselines (same 50 gold sentences appended to the baseline prompt as examples), full test set:
-  Sonnet 5.5 zh 45.6 / 42.5, en 39.9 (AnCast fails on three of four documents); GPT-6.1-sol zh 42.2 / 42.0, en 40.4 / 56.1.
+  Sonnet 5.5 zh 45.6 / 42.5, en 39.9 / 52.3 (one multi-span alignment line per document, "7-7,9-9", is cut to its first span so that AnCast reads the file); GPT-6.1-sol zh 42.2 / 42.0, en 40.4 / 56.1.
 - Not in the response: the cascade (no threshold beats no cascade on the training sentences for the latest versions).
 - Sources: SkillParseUMR `experiment/orchestration-v2/results/` (ancast_full.md, inventory.md, english_transfer.md,
   english_crosstext.md, cascade_latest.md, judge_vs_official.md), `experiment/rst/results.md`, and `rebuttal/status.md`.

@@ -205,7 +205,7 @@ one call per test document, full UMR test set (juːmæʧ / AnCast comprehensive)
 
 | model | zh untuned -> few-shot | en untuned -> few-shot |
 |---|---|---|
-| Claude Sonnet 5.5 | 24.0 / 32.9 -> 45.6 / 42.5 | 31.9 / 45.4 -> 39.9 / (AnCast reads one of four documents) |
+| Claude Sonnet 5.5 | 24.0 / 32.9 -> 45.6 / 42.5 | 31.9 / 45.4 -> 39.9 / 52.3 |
 | GPT-6.1-sol | 22.6 / 30.8 -> 42.2 / 42.0 | 28.7 / 43.6 -> 40.4 / 56.1 |
 
 With the same gold, a few-shot large model is above every procedure of ours on both scorers (ours: zh 40.7 / 35.0).
@@ -258,3 +258,12 @@ Controls (one run each):
 - Size of the correction calls: zh 1.0 to 1.5 M tokens with the trace, 0.43 M without; en 0.26 to 0.39 M, 0.10 M
   without (subscription: no split into input and output). At list prices roughly $3 to $8 for the Chinese test set,
   the order of GPT-6.1-sol annotating it directly ($5.2). Not in `rebuttal.md`.
+
+## 2026-12-01: AnCast of the Sonnet few-shot run on English
+
+AnCast had read one of the four English documents of Sonnet 5.5 + few-shot. Cause: in en-0005 and en-0007 (the same
+text) the prediction has one alignment line with two spans, `s4b: 7-7,9-9` ("backed ... up"), a notation the gold
+training examples in the prompt use four times; AnCast's reader stops on it (`int('7,9')`). AnCast does not use the
+alignment for matching, so `ancast_full.py` now keeps the first span of such a line in a copy (first span or covering
+span: identical scores). Result: comprehensive 39.23, 40.88 and 76.77, mean 52.29 over the three documents every
+system is averaged on (en-0006 fails for all systems: an empty coreference cluster). No other system was affected.
