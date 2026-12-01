@@ -215,3 +215,46 @@ List cost of the Sonnet few-shot pass over the Chinese test set: $17.9 (227k pro
 filled; the authoring time `[N]` is the only open item. Corrections to earlier notes: the +1.4 / +1.7 cascade gain is the
 audited seed's V10 on the full test set with gpt-6-luna; the submission's cascade (Claude Haiku 5.5, test samples) gains
 +0.5 / +0.8 on V10 and +1.6 / +1.6 on V0. Judge totals against the official scorer: r = 0.79 (zh), 0.74 (en), 44 test runs each.
+
+## 2026-12-01: post-correction of the procedure's output by GPT-6.1-sol (no guideline, no gold)
+
+One call per test document: the tokens, the procedure's annotation and its decision trace (pieces, each closed
+question, the option chosen, top probabilities); the model returns the corrected document. No guideline, no gold
+example; only the file format is described. ChatGPT subscription. Full test set, juːmæʧ / AnCast comprehensive.
+SkillParseUMR `experiment/orchestration-v2/code/post_correct.py`, `results/post_correction.md`.
+
+| corrected output | before | after |
+|---|---|---|
+| zh seed5 (no gold anywhere) | 34.04 / 29.80 | 39.22 / 39.18 |
+| zh reflect4 | 40.68 / 35.02 | 43.15 / 40.91 |
+| zh 100-sentence reflection | 41.80 / 34.20 | 42.67 / 40.56 |
+| zh 100-sentence reflection + luna cascade | 42.67 / 34.80 | 44.94 / 41.38 |
+| en seed5 (no gold anywhere) | 31.91 / 30.13 | 42.36 / 41.01 |
+| en 100-sentence reflection | 34.21 / 33.25 | 42.59 / 41.02 |
+| en 100-sentence reflection + luna cascade | 35.07 / 34.31 | 41.75 / 40.26 (2 sentences the scorer cannot read) |
+
+Controls (one run each):
+
+| | zh | en |
+|---|---|---|
+| annotation without the trace (zh reflect4, en 100-sentence) | 40.32 / 40.30 | 42.83 / 40.30 |
+| the same model, tokens only: no procedure output, no guideline | 16.72 / 20.25 | 29.28 / 33.00 |
+| GPT-6.1-sol with the whole guideline, untuned (earlier baseline) | 22.6 / 30.8 | 28.3 / 43.6 |
+
+- No failed call, no sentence without an answer. English AnCast is the mean of three documents.
+- The tokens-only control wrote English concepts in 8 of the 15 Chinese documents. On the 7 where it wrote Chinese
+  concepts it scores 21.50 / 27.23; the corrected outputs on the same 7: seed 37.11 / 40.88, reflect4 43.19 / 41.73,
+  cascade 45.46 / 43.16.
+- Without any gold: seed + correction is zh 39.2 / 39.2 and en 42.4 / 41.0, against the untuned large models reading
+  the guideline (GPT-6.1-sol zh 22.6 / 30.8, en 28.3 / 43.6; Sonnet zh 24.0 / 32.9, en 31.0 / 45.4). English AnCast
+  stays below those baselines.
+- In English the corrected score does not depend on the version corrected (42.4 to 42.6 from seed and reflected);
+  in Chinese it does (39.2 seed, 42.7 to 43.2 reflected, 44.9 cascade).
+- The corrector changes about 40% of the triples (juːmæʧ of the corrected file against the procedure's file: 53 to
+  65; a tokens-only annotation against the procedure's file: 21 zh, 28 en).
+- The trace: no difference in English; +2.8 juːmæʧ and +0.6 AnCast in Chinese. Without the trace the corrector aligns
+  nodes the procedure left unaligned (unaligned 23.5% -> 16.1%; with the trace 21.8%; gold 32.5%), which juːmæʧ
+  penalises. The difference sits in 3 documents, a fourth moves 10 points the other way; single runs.
+- Size of the correction calls: zh 1.0 to 1.5 M tokens with the trace, 0.43 M without; en 0.26 to 0.39 M, 0.10 M
+  without (subscription: no split into input and output). At list prices roughly $3 to $8 for the Chinese test set,
+  the order of GPT-6.1-sol annotating it directly ($5.2). Not in `rebuttal.md`.
