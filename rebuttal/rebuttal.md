@@ -8,9 +8,11 @@ given by the authors. Notes for the authors are at the end and are not posted.
 
 # General Response
 
-We sincerely thank all three reviewers for their careful reading and constructive suggestions. Two questions were raised by every reviewer, so we answer them here once; the individual responses refer to this note.
+We sincerely thank all three reviewers for their careful reading and constructive suggestions. Two questions were raised by every reviewer; we answer them here once, and the individual responses refer to this note.
 
-**G1. Baselines that also learn from the 50 gold sentences.** Our stated contribution was that reflection on a few dozen sentences "outperforms simply-prompted larger model baselines": the situation of a new annotation project that has a guideline and no data. We agree that once 50 gold sentences exist, a baseline should use them too. We therefore gave five annotator models the same 50 sentences in two ways: DSPy GEPA prompt optimisation, and the sentences as few-shot examples. Everything is now on whole documents of the UMR shared-task test sets with the released gold: all 15 Chinese documents (236 sentences) and the four English documents annotated at all three levels (95 sentences; the fifth has sentence graphs only and is left out). Scores are the official juːmæʧ / AnCast++ for reference.
+**G1. Baselines that also learn from the 50 gold sentences.** Our stated contribution was that reflection on a few dozen sentences "outperforms simply-prompted larger model baselines", the situation of a new annotation project with a guideline and no data. We agree that once 50 gold sentences exist, a baseline should use them too, so we gave five annotator models the same 50 sentences in two ways: DSPy GEPA prompt optimisation, and the sentences as few-shot examples.
+
+*UMR* is now on whole documents of the shared-task test sets with the released gold: all 15 Chinese documents (236 sentences) and the four English documents annotated at all three levels (95 sentences; the fifth has sentence graphs only). Official juːmæʧ / AnCast++ for reference (Table G):
 
 | Annotator | zh: guideline | + GEPA | + few-shot | en: guideline | + GEPA | + few-shot |
 |---|---|---|---|---|---|---|
@@ -25,14 +27,27 @@ We sincerely thank all three reviewers for their careful reading and constructiv
 
 \* significantly below / ^ significantly above our reflected procedure on juːmæʧ (paired bootstrap over test sentences, 95%); unmarked: no significant difference. † trained on documents annotated like the test documents (response to Reviewer 6SVz, point 2); with the same 50 sentences as the baselines: 32.8 / 30.3.
 
-On the official metric: (i) no small or medium model reaches the procedure after GEPA or few-shot: 10–26 points lower in Chinese, lower or not significantly different in English; (ii) GEPA on the two largest models is below the procedure in Chinese and at or above it in English; (iii) the two largest models with few-shot are above it, by 1.5–4.9 points in Chinese and 5.5–6.0 in English. So the result is stronger than the one we claimed for small and medium models, and we will state the gap to the largest models plainly. AnCast++, which does not score node-to-token alignment, ranks large models higher; we will report both.
+On UMR, by the official metric: (i) no small or medium model reaches the procedure after GEPA or few-shot (10–26 points lower in Chinese; lower or not significantly different in English); (ii) GEPA on the two largest models is below the procedure in Chinese and at or above it in English; (iii) the two largest models with few-shot are above it, by 1.5–4.9 points in Chinese and 5.5–6.0 in English. AnCast++, which does not score node-to-token alignment, ranks large models higher; we will report both.
 
-**Cost.** One pass over the Chinese test set costs $1.19 with the decision model, $5.2 with GPT-6.1-sol reading the guideline, $12.8 with Sonnet + GEPA and $17.9 with Sonnet + few-shot (list prices); in English $0.16 against $4.4–4.7. Tuning costs about $12 for one reflection run (decision calls plus the Sonnet reflector) and $53.5 for GEPA with Sonnet. A baseline call carries the whole guideline plus the tuned instruction or the examples (177k–227k tokens); a decision request carries 2.8k.
+*PARSEME* (the submission's 100-sentence test sample, MWE-based F; –: not run):
 
-**G2. Human effort for the seed procedure.** The guideline is already organised by annotation step, so a seed does not rest on skilled authoring. Two annotators with experience in the scheme agreed on the kinds of steps a human annotator takes; a large model extracted the guideline passages for each step and drafted the instructions; the annotators reviewed the draft. This took a few hours in total and used no gold annotation. Gold data (the 50 sentences) enters only in reflection and calibration, which we regard as part of building the system and which is what corrects an imperfect seed (measured in the response to Reviewer 6SVz, point 1).
+| Annotator | zh: guideline | + GEPA | + few-shot | en: guideline | + GEPA | + few-shot |
+|---|---|---|---|---|---|---|
+| Sonnet 5.5 | 19.8 | 60.0 | 62.1 | 57.9 | 51.4 | 54.5 |
+| GPT-6.1-sol | 50.0 | – | – | 75.6 | – | – |
+| Haiku 5.5 | 22.5 | 56.2 | 37.0 | 59.1 | 51.4 | 63.9 |
+| gpt-6.1-terra | 44.0 | 75.5 | 78.6 | 66.7 | 67.7 | 68.2 |
+| gpt-6-luna | 13.8 | 62.5 | 31.4 | 41.3 | 53.8 | 50.0 |
+| **Ours**, Jev 1.13 (closed) | 37.8 → **63.4** | | | 22.5 → **53.7** | | |
+| **Ours**, GPT-6-luna (fragment) | 62.5 → **72.5** | | | 62.3 → **58.4** | | |
+
+Here the picture is less favourable, and we will say so. In Chinese the procedures are level with or above the tuned baselines except gpt-6.1-terra; in English, where the untuned baseline was already ahead, tuned gpt-6.1-terra and few-shot Haiku are ahead too. GEPA overfits on this task (training F 84–97, test 51–76). Our statement about small and medium models is therefore limited to UMR.
+
+**Cost.** One pass over the Chinese UMR test set costs $1.19 with the decision model, $5.2 with GPT-6.1-sol reading the guideline, $12.8 with Sonnet + GEPA and $17.9 with Sonnet + few-shot (list prices). Tuning costs about $12 for a reflection run and $53.5 for GEPA with Sonnet. A baseline call carries the whole guideline plus the instruction or the examples (177k–227k tokens); a decision request carries 2.8k.
+
+**G2. Human effort for the seed procedure.** The guideline is already organised by annotation step, so a seed does not rest on skilled authoring. Two annotators with experience in the scheme agreed on the kinds of steps a human annotator takes; a large model extracted the guideline passages for each step and drafted the instructions; the annotators reviewed the draft. This took a few hours in total and used no gold annotation. Gold data (the 50 sentences) enters only in reflection and calibration, which we regard as part of building the system and which corrects an imperfect seed (response to Reviewer 6SVz, point 1).
 
 We will release the seed procedures, every reflected version, the decision traces and the evaluation code.
-
 ---
 
 # Response to Reviewer 6SVz
@@ -47,7 +62,7 @@ Thank you for the encouraging assessment and the concrete suggestions; we ran ea
 
 **4. Scorer.** juːmæʧ is the official metric of the UMR shared task (we will say so at first mention); Smatch is defined for AMR and does not cover UMR's alignment and document-level layers. Published UMR systems are therefore comparable only under juːmæʧ, and we keep it as the main metric. As a reference we add AnCast++ throughout (Table G). It does not read the node-to-token alignment, which our rule nodes write in code, and it ranks large models higher; in Chinese reflection improves our procedure under both metrics (29.8 → 35.0 on AnCast++).
 
-**5. Prompt-compilation baselines.** We ran DSPy GEPA with five annotator models on the same 50 sentences (Table G). It helps every model, but it depends on the size of the model: with Haiku, gpt-6.1-terra and gpt-6-luna it stays 10–26 points below the procedure in Chinese and is level at best in English; with Sonnet and GPT-6.1-sol it reaches 34.3–37.6 in Chinese (below the procedure) and 37.5–39.5 in English (above it). It is also several times more expensive: $53.5 to optimise against about $12, and $12.8 against $1.19 for each pass over the Chinese test set, because every call carries the whole guideline and a 17–22k-character instruction. We will add these baselines and the cost comparison to the paper.
+**5. Prompt-compilation baselines.** We ran DSPy GEPA with five annotator models on the same 50 sentences (General Response). On UMR it helps every model, but it depends on the size of the model: with Haiku, gpt-6.1-terra and gpt-6-luna it stays 10–26 points below the procedure in Chinese and is level at best in English; with Sonnet and GPT-6.1-sol it reaches 34.3–37.6 in Chinese (below the procedure) and 37.5–39.5 in English (above it). On PARSEME it overfits the 50 sentences (training F 84–97, test 51–76): it lowers Sonnet and Haiku in English, while a GEPA-tuned gpt-6.1-terra is above our procedures. It is also several times more expensive: $53.5 to optimise against about $12, and $12.8 against $1.19 for each pass over the Chinese test set, because every call carries the whole guideline and a 17–22k-character instruction. We will add these baselines and the cost comparison to the paper.
 
 ---
 
@@ -55,7 +70,7 @@ Thank you for the encouraging assessment and the concrete suggestions; we ran ea
 
 Thank you for the detailed review. Each weakness led to a new experiment; shared results are in the General Response (Table G).
 
-**1. Baselines with the same gold data.** As you asked, we gave the baseline the ability to learn from the same 50 sentences, with DSPy GEPA and as few-shot examples, on five annotator models, and we report juːmæʧ and AnCast++ (Table G). This goes beyond the contribution we claimed (outperforming simply-prompted larger models): on the official metric the procedure is also above every small and medium model after tuning, by 10–26 points in Chinese and with no significant difference at worst in English, and above GEPA-tuned large models in Chinese. The two largest models with few-shot are ahead (1.5–4.9 points in Chinese, 5.5–6.0 in English), at up to 15 times the cost per pass. We will rewrite the claim in exactly these terms. The SOTA comparison is now under identical settings: whole documents, released gold, official scorer (36.4 / 27.3 for the best shared-task system against 40.7 / 34.4).
+**1. Baselines with the same gold data.** As you asked, we gave the baseline the ability to learn from the same 50 sentences, with DSPy GEPA and as few-shot examples, on five annotator models, and we report juːmæʧ and AnCast++ (Table G). This goes beyond the contribution we claimed (outperforming simply-prompted larger models): on UMR, by the official metric, the procedure is also above every small and medium model after tuning, by 10–26 points in Chinese and with no significant difference at worst in English, and above GEPA-tuned large models in Chinese. The two largest models with few-shot are ahead (1.5–4.9 points in Chinese, 5.5–6.0 in English), at up to 15 times the cost per pass. On PARSEME the tuned baselines are less favourable to us (General Response): gpt-6.1-terra is above the procedures in both languages, and few-shot Haiku in English. We will rewrite the claim in exactly these terms. The SOTA comparison is now under identical settings: whole documents, released gold, official scorer (36.4 / 27.3 for the best shared-task system against 40.7 / 34.4).
 
 **2. Statistical evidence.** *Larger test sets*: UMR on whole shared-task test documents (236 zh / 95 en sentences, see the General Response); PARSEME on the full official test files (3,462 zh / 3,965 en sentences), where Jev 1.13 goes from 38.1 to 41.8 (zh) and from 31.2 to 43.3 (en) over ten rounds. *Repeated runs*: every seed and final version three times without the answer cache; spread ≤ 0.2 F (UMR zh), ≤ 0.7 (UMR en), ≤ 0.9 (PARSEME). *Significance*: paired bootstrap over test sentences; the marks in Table G show which systems differ from ours at 95%. Our reflection gain is significant in both languages (zh +6.5, interval 5.1–7.8; en +2.9, 1.2–4.7). *Another training sample*: a disjoint set of 50 sentences gives +3.6 instead of +6.6 in Chinese; we will report the range.
 
@@ -84,9 +99,9 @@ Condensing the guideline adds +2 / +10, running it as a procedure +10 / +3, refl
 
 Thank you for checking the claims so closely; your points make the paper more accurate. Shared results are in the General Response (Table G).
 
-**1. English PARSEME and the abstract.** You are right, and we will correct the abstract: on English PARSEME the baseline is better (75.6 vs 58.2 on the submission's sample). Our reading is that large models are strongest where pretraining is richest. The procedure stands better the less that is so: on Chinese PARSEME it is above the same baseline (75.9 vs 50.0, same sample); on Chinese UMR it is 10–11 points above large models reading the guideline, against 1–4 in English. The abstract will claim only this.
+**1. English PARSEME and the abstract.** You are right, and we will correct the abstract: on English PARSEME the baseline is better (75.6 vs 58.2 on the submission's sample). Our reading is that large models are strongest where pretraining is richest. The procedure stands better the less that is so: on Chinese PARSEME the procedures are above the same baseline (63.4 and 72.5 vs 50.0, same sample); on Chinese UMR it is 10–11 points above large models reading the guideline, against 1–4 in English. The abstract will claim only this.
 
-**2. Tuned and few-shot baselines.** We ran both, with the same 50 sentences, on five annotator models (Table G). Your concern is confirmed for the largest models: GPT-6.1-sol and Sonnet 5.5 with few-shot are above our procedure by 1.5–4.9 points in Chinese and 5.5–6.0 in English on the official metric. Tuned small and medium models are not (10–26 points lower in Chinese, lower or not significantly different in English), and GEPA-tuned large models are below it in Chinese. We will state the claim in these terms, together with the cost ($1.19 against $5.2–17.9 per pass over the Chinese test set).
+**2. Tuned and few-shot baselines.** We ran both, with the same 50 sentences, on five annotator models (General Response). On UMR your concern is confirmed for the largest models: GPT-6.1-sol and Sonnet 5.5 with few-shot are above our procedure by 1.5–4.9 points in Chinese and 5.5–6.0 in English on the official metric. Tuned small and medium models are not (10–26 points lower in Chinese, lower or not significantly different in English), and GEPA-tuned large models are below it in Chinese. On PARSEME a tuned gpt-6.1-terra is above our procedures in both languages, and few-shot Haiku in English. We will state the claim in these terms, together with the cost ($1.19 against $5.2–17.9 per pass over the Chinese test set).
 
 **3. Mismatched data in the SOTA comparison.** This was a real flaw of the submission and we have replaced the comparison. UMR is now evaluated on whole documents of the shared-task test sets (all 15 Chinese documents; the four English ones annotated at all three levels), against the released gold and with the official scorer, and the best shared-task system's released output is scored on the same documents: 36.4 (zh) / 27.3 (en), ours 40.7 / 34.4. A five-sentence chunk loses the document-level relations that cross its boundary; on the same documents our chunk-wise and whole-document scores differ by about one point. PARSEME is now the full official test file (3,462 zh / 3,965 en sentences): 38.1 → 41.8 (zh) and 31.2 → 43.3 (en). These are lower than on our sample because the sample was balanced (half of its sentences contain an expression), while in the full file 18% (zh) and 11% (en) do. The full file becomes the main PARSEME result.
 
@@ -97,7 +112,7 @@ Thank you for checking the claims so closely; your points make the paper more ac
 **6. Validation of the judge.** The judge makes no quality judgment that could disagree with a human: it is a deterministic comparison that aligns the prediction with the gold annotation and counts, unit by unit (a concept, an attribute value, a relation, an expression), whether they are equal. The human judgment is the gold annotation itself. Two checks: across 44 test runs per language its total correlates with the official juːmæʧ at r = 0.79 (zh) and 0.74 (en); and reflection does not depend on it: a variant that reads only gold, prediction and decision trace gains as much (34.0 → 40.7 in Chinese). We will describe the judge as a computed metric so that it is not read as an LLM grading the output.
 
 **7. Your questions.**
-- *Prompt tuning or few-shot for GPT-6.1-sol?* Yes, both, and for four further models (point 2, Table G).
+- *Prompt tuning or few-shot for GPT-6.1-sol?* Yes, both, on UMR; and for four further models on UMR and PARSEME (point 2, General Response).
 - *Revise the abstract?* Yes (point 1).
 - *Chunks vs. whole documents?* About one point on the same documents; all comparisons are now on whole documents (point 3).
 - *Human time?* A few hours per scheme (point 4).
@@ -122,6 +137,8 @@ Thank you for checking the claims so closely; your points make the paper more ac
 - GPT-6.1-sol's GEPA instruction is the one optimised with Sonnet; the three small models were optimised themselves.
 - Cost: Jev and GPT-6.1-sol (guideline) are amounts charged; Sonnet is the list cost in the call logs. GPT-6.1-sol with
   GEPA or few-shot ran on a subscription (about $5.5 and $7–9, estimated from total tokens) and is not quoted.
+- PARSEME baselines: 100-sentence sample; GEPA budget 80 for Sonnet, Haiku and gpt-6-luna and 36 for gpt-6.1-terra; the
+  GPT-6.1-sol GEPA and few-shot runs were stopped (8 to 18 minutes per call). SkillParseUMR `results/parseme_baselines.md`.
 - Not in the responses: the cascade (no threshold beats no cascade on the training sentences for the latest versions);
   the procedure reads more tokens in total than a baseline (28.4M against 2.7–3.4M on the Chinese test set).
 - Sources: SkillParseUMR `experiment/orchestration-v2/results/` (small_models.md, ancast_full.md, arapaho.md,
