@@ -370,3 +370,40 @@ model as the annotator (reflection Sonnet 5.5, budget 80). SkillParseUMR `result
   usable graph; AnCast sees neither. gpt-6.1-luna is not on the ChatGPT subscription.
 - Arapaho (juːmæʧ, guideline -> few-shot): Haiku 7.0 -> 27.0, gpt-6-luna 0.9 -> 3.5, gpt-6.1-terra 0.0 -> 12.3 (it declines to
   annotate from the words alone). Ours 30.6. Not in `rebuttal.md`.
+
+## 2026-12-01: cost and prompt length, the procedure against the large-model baselines (official juːmæʧ only)
+
+juːmæʧ, full test sets, same 50 training sentences unless noted:
+
+| system | zh | en |
+|---|---|---|
+| ours, Jev 1.13 reflected | 40.7 | 34.4 (cross-text training); 32.8 with the standard 50 (submitted protocol); 34.2 with 100 sentences |
+| Haiku 5.5: + GEPA / + few-shot | 30.4 / 26.6 | 33.9 / 24.8 |
+| gpt-6.1-terra: + GEPA / + few-shot | 26.9 / 30.9 | 29.7 / 34.1 |
+| gpt-6-luna: + GEPA / + few-shot | 14.8 / 22.6 | 11.0 / 11.1 |
+| GPT-6.1-sol: + GEPA (Sonnet's instruction) / + few-shot | 34.3 / 42.2 | 37.5 / 40.4 |
+| Sonnet 5.5: + GEPA / + few-shot | 37.6 / 45.6 | 39.5 / 39.9 |
+
+Chinese: the three small models stay 10 points or more below the procedure; the two large models pass it only with
+few-shot (with GEPA they are below). English: Haiku + GEPA and gpt-6.1-terra few-shot are level with the procedure
+(within 1.5 points either way, depending on which of its versions is taken); the two large models are 3 to 6 above.
+
+One pass over the test set:
+
+| system | zh (236 sentences) | en (95 sentences) | source |
+|---|---|---|---|
+| ours, Jev 1.13 | $1.19 | $0.15 to $0.17 | charged by the decision service |
+| Sonnet 5.5 + GEPA | $12.84 | $4.44 | list cost in the call log |
+| Sonnet 5.5 + few-shot | $17.87 | $4.65 | list cost in the call log |
+| GPT-6.1-sol, whole guideline | $5.21 | $1.09 | charged by the API |
+| GPT-6.1-sol + GEPA / + few-shot | about $5.5 / $7 to $9 | about $1.2 / $1.4 to $1.6 | estimated from total tokens (subscription) |
+
+Tuning, once: procedure, Chinese reflection $1.35 of decisions and about $11 of Sonnet reflector (estimated list);
+Sonnet GEPA $53.5 (zh) and $40.8 (en), list cost in the call log; few-shot needs none.
+
+What the annotator reads: a baseline call (one per document) holds the whole guideline, 365.7k characters, plus the
+GEPA instruction (21.6k zh, 16.7k en) or the 50 examples (124.7k zh, 70.7k en): 177k tokens per call with GEPA and 227k
+with few-shot (Sonnet, zh). The procedure holds no guideline at run time: 41.7k characters of prompts (zh; 37.4k en) in
+seven files and about 1,500 lines of code; a request is 2.8k tokens. It makes 43 requests per Chinese sentence (15 per
+English sentence): 28.4M input tokens over the Chinese test set against 2.65M to 3.41M for Sonnet. It reads more tokens
+and costs less because of the decision model's price.
