@@ -29,17 +29,31 @@ We sincerely thank all three reviewers for their careful and constructive review
 
 On UMR, by the official metric: (i) no small or medium model reaches the procedure after GEPA or few-shot (10–26 points lower in Chinese; lower or not significantly different in English); (ii) GEPA on the two largest models is below the procedure in Chinese and at or above it in English; (iii) the two largest models with few-shot are above it, by 1.5–4.9 points in Chinese and 5.5–6.0 in English. AnCast++, which ignores node-to-token alignment, ranks large models higher; we report both.
 
-*PARSEME.* The baselines ran on the submission's 100-sentence sample, which is balanced: half of its sentences contain an expression, against 18% (zh) / 11% (en) of the full test file. Cells: F on the sample (on the full file). For baselines the bracketed number is an **estimate**: the two halves of the sample reweighted to the file's proportions (on our own procedures, measured on both: mean absolute error 4–6 points; 95% interval about ±12). For our procedures it is **measured**. –: not run.
+*PARSEME.* The baselines ran on the submission's 100-sentence test sample. **Measured** MWE-based F on that sample (–: not run):
 
 | Annotator | zh: guideline | + GEPA | + few-shot | en: guideline | + GEPA | + few-shot |
 |---|---|---|---|---|---|---|
-| Sonnet 5.5 | 19.8 (17) | 60.0 (51) | 62.1 (50) | 57.9 (39) | 51.4 (34) | 54.5 (31) |
-| GPT-6.1-sol | 50.0 (38) | – | – | 75.6 (42) | – | – |
-| Haiku 5.5 | 22.5 (19) | 56.2 (52) | 37.0 (33) | 59.1 (41) | 51.4 (36) | 63.9 (60) |
-| gpt-6.1-terra | 44.0 (38) | 75.5 (67) | 78.6 (64) | 66.7 (41) | 67.7 (40) | 68.2 (39) |
-| gpt-6-luna | 13.8 (11) | 62.5 (53) | 31.4 (28) | 41.3 (26) | 53.8 (35) | 50.0 (29) |
-| **Ours**, Jev 1.13 (closed) | 46.0 (**41.8**) | | | 57.1 (**43.3**) | | |
-| **Ours**, GPT-6-luna (fragment) | 75.5 (**57.8**) | | | 58.1 (**43.2**) | | |
+| Sonnet 5.5 | 19.8 | 60.0 | 62.1 | 57.9 | 51.4 | 54.5 |
+| GPT-6.1-sol | 50.0 | – | – | 75.6 | – | – |
+| Haiku 5.5 | 22.5 | 56.2 | 37.0 | 59.1 | 51.4 | 63.9 |
+| gpt-6.1-terra | 44.0 | 75.5 | 78.6 | 66.7 | 67.7 | 68.2 |
+| gpt-6-luna | 13.8 | 62.5 | 31.4 | 41.3 | 53.8 | 50.0 |
+| **Ours**, Jev 1.13 (closed), reflected | **46.0** | | | **57.1** | | |
+| **Ours**, GPT-6-luna (fragment), reflected | **75.5** | | | **58.1** | | |
+
+The sample is balanced: half of its sentences contain an expression, against 18% (zh) / 11% (en) of the full test file, so false alarms weigh much less on the sample than on the full file. Our procedures were also run on the full file; the baselines were not. We therefore **estimate** the baselines' full-file F by reweighting the two halves of the sample to the file's proportions. On our own procedures, where both numbers are measured, this estimate has a mean absolute error of 4–6 points and a 95% interval of about ±12.
+
+**Estimated** MWE-based F of the baselines on the full test file (3,462 zh / 3,965 en sentences); the two rows for our procedures are **measured** on that file:
+
+| Annotator | zh: guideline | + GEPA | + few-shot | en: guideline | + GEPA | + few-shot |
+|---|---|---|---|---|---|---|
+| Sonnet 5.5 (estimate) | 17 | 51 | 50 | 39 | 34 | 31 |
+| GPT-6.1-sol (estimate) | 38 | – | – | 42 | – | – |
+| Haiku 5.5 (estimate) | 19 | 52 | 33 | 41 | 36 | 60 |
+| gpt-6.1-terra (estimate) | 38 | 67 | 64 | 41 | 40 | 39 |
+| gpt-6-luna (estimate) | 11 | 53 | 28 | 26 | 35 | 29 |
+| **Ours**, Jev 1.13 (closed), reflected (measured) | **41.8** | | | **43.3** | | |
+| **Ours**, GPT-6-luna (fragment), reflected (measured) | **57.8** | | | **43.2** | | |
 
 By these estimates, in English the baselines' lead on the sample does not carry over to the full file (about 40 against our measured 43), except for few-shot Haiku; in Chinese tuned gpt-6.1-terra is above our procedures and the other tuned baselines are at or below our fragment procedure. We therefore claim rough parity with tuned baselines on PARSEME, not an advantage, and will replace the estimates by measured scores.
 
