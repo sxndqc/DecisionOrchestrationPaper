@@ -407,3 +407,18 @@ with few-shot (Sonnet, zh). The procedure holds no guideline at run time: 41.7k 
 seven files and about 1,500 lines of code; a request is 2.8k tokens. It makes 43 requests per Chinese sentence (15 per
 English sentence): 28.4M input tokens over the Chinese test set against 2.65M to 3.41M for Sonnet. It reads more tokens
 and costs less because of the decision model's price.
+
+## 7 Dec 2026: full-data baseline runs received (OpenAI models, subscription)
+
+- Source: the user's local run of `HANDOFF.md` (finished 3 Dec), 170 runs, 11,581 calls, none failed or empty. Scores are
+  in SkillParseUMR `experiment/orchestration-v2/runs/full/*/score.json`, tables in `results/full_baselines.md`.
+- PARSEME full file, MWE-based F, mean of three runs (guideline / GEPA / few-shot): GPT-6.1-sol 32.5 / 62.1 / 63.5 (zh),
+  49.6 / 53.8 / 51.3 (en); gpt-6.1-terra 34.2 / 64.6 / 62.9, 50.1 / 49.8 / 50.9; gpt-6-luna 8.8 / 50.1 / 27.3,
+  35.3 / 39.6 / 38.6. Ours: 41.8 and 57.8 (zh), 43.3 and 43.2 (en).
+- Consequence: the earlier estimates were 1–6 too high in Chinese and 5–12 too low in English. English PARSEME is not
+  parity: GPT-6.1-sol and gpt-6.1-terra are 6–11 above our procedures in every condition. Rebuttal changed in the
+  General Response, 9J4c points 1, 2, 5 and y4Vj points 1, 2.
+- UMR three runs: means within 2.9 juːmæʧ of the single runs in Table G for GPT-6.1-sol and gpt-6.1-terra; Table G and
+  its significance marks were not recomputed.
+- Not used: the run's "repair once" scores (each model was asked to fix outputs the scorer rejected).
+- Still estimates: Sonnet and Haiku on the PARSEME full file.
