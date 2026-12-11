@@ -9,13 +9,13 @@
 \centering\small
 \setlength{\tabcolsep}{3.2pt}
 \resizebox{\columnwidth}{!}{\input{tables/main}}
-\caption{Test F1 on \umr (official \jm{}) and PARSEME (MWE F1). $V_0$ is the guideline-derived seed; $V_{10}$ follows ten reflection rounds on 50 gold sentences. $^\dagger$Published \umr shared-task scores use whole documents. PARSEME shared-task systems are re-scored on our test sentences.}
+\caption{Test F1 on \umr (official \jm{}) and PARSEME (MWE F1). $V_0$ is the guideline-derived seed; $V_{10}$ follows ten reflection rounds on 50 gold sentences. $^\dagger$Published \umr shared-task scores use whole documents. PARSEME shared-task systems are re-scored on our test sentences. \rev{$^\ddagger$\umr scores on 5 of the 20 test chunks, for an earlier version than $V_{10}$ as labeled; they are not compared (in bold) with the other rows. Scores on complete test data are in Tables~\ref{tab:tuned-umr} and~\ref{tab:tuned-parseme}.}}
 \label{tab:main}
 \end{table}
 
-Table~\ref{tab:main} compares each procedure with one-shot generation baseline from GPT-6.1-sol given the full guideline. Before seeing gold data, all three closed seeds exceed that baseline by 9--11 F1 points on Chinese \umr (33.2--35.0 vs.\ 23.9), and are within three points on English \umr. The Chinese PARSEME fragment seeds also start higher (59.5--72.1 vs.\ 50.0). English PARSEME is the exception: even after reflection, no procedure reaches the baseline's 75.6.
+Table~\ref{tab:main} compares each procedure with one-shot generation baseline from GPT-6.1-sol given the full guideline. Before seeing gold data, all three closed seeds exceed that baseline by 9--11 F1 points on Chinese \umr (33.2--35.0 vs.\ 23.9), and are within three points on English \umr. The Chinese PARSEME fragment seeds also start higher (59.5--72.1 vs.\ 50.0). English PARSEME is the exception: even after reflection, no procedure reaches the baseline's 75.6. \rev{These are scores on our test samples against an untuned baseline; \S\ref{sec:res-full} repeats the comparison on complete test data and against baselines tuned on the same 50 sentences, where the PARSEME picture is less favorable to the procedures.}
 
-Against shared-task systems, the best reflected procedure on Chinese PARSEME scores 75.9, below the re-scored 1.2 SOTA's 81.1; on English PARSEME all reflected procedures exceed the re-scored 1.1 SOTA's 40.5. Our best \umr scores, 37.6 Chinese and 32.6 English, exceed the published shared-task scores of 36.5 and 22.2.
+Against shared-task systems, the best reflected procedure on Chinese PARSEME scores 75.9, below the re-scored 1.2 SOTA's 81.1; on English PARSEME all reflected procedures exceed the re-scored 1.1 SOTA's 40.5. Our best \umr scores, 37.6 Chinese and 32.6 English, exceed the published shared-task scores of 36.5 and 22.2\rev{, which are computed on whole documents; \S\ref{sec:res-full} makes this comparison on the same documents}.
 % On AnCast++, GPT-6.1-sol leads Haiku's $V_{10}$ (44.8 vs.\ 42.2 Chinese; 45.8 vs.\ 37.5 English).
 
 %---------------------------------------------------------------------
@@ -37,7 +37,7 @@ Against shared-task systems, the best reflected procedure on Chinese PARSEME sco
 \label{tab:rsi}
 \end{table}
 
-Figure~\ref{fig:curves} shows every iteration's performance on test data; Appendix Table~\ref{tab:all} gives the scores. Reflection improves 16 of the 18 ten-round chains. The largest gains are in closed PARSEME: Jev rises from 37.8 to 63.4 in Chinese and 22.5 to 53.7 in English; OpenAI Decisions rises from 35.1 to 54.5 and 42.0 to 56.6. On \umr, Jev reaches the best Chinese score (37.6), while Haiku reaches the best English score on the full test sample (32.6). Sonnet 5.5 reaches 75.9 on Chinese PARSEME after three rounds and the highest English \umr score, indicating a stronger LLM indeed performs better.
+Figure~\ref{fig:curves} shows every iteration's performance on test data; Appendix Table~\ref{tab:all} gives the scores. Reflection improves 16 of the 18 ten-round chains. The largest gains are in closed PARSEME: Jev rises from 37.8 to 63.4 in Chinese and 22.5 to 53.7 in English; OpenAI Decisions rises from 35.1 to 54.5 and 42.0 to 56.6. On \umr, Jev reaches the best Chinese score (37.6), while Haiku reaches the best English score on the full test sample (32.6). Sonnet 5.5 reaches 75.9 on Chinese PARSEME after three rounds and the highest English \umr score \rev{(after two rounds, on 5 of the 20 test chunks)}, indicating a stronger LLM indeed performs better.
 
 \paragraph{How Improvement Happens}
 In the first Chinese \umr batch, Haiku's fragment procedure produced English concept names for Chinese words. Reflection added the convention that Chinese event and entity concepts retain the source word to the concept decisions; across that round, test \jm{} F1 rose from 20.9 to 27.8. By $V_{10}$, its event-concept check rises from 30.0 to 77.3 and its entity-concept check from 36.3 to 73.8 (Figure~\ref{fig:judge-umr}). The PARSEME reflector likewise sharpened the closed light-verb test, including the rule that \zht{有} is not a light verb. Across Jev's ten Chinese rounds, spurious predictions fall from 80 to 9, correctly categorized expressions rise from 7 to 22, and test F1 rises from 37.8 to 63.4 (Figure~\ref{fig:judge-parseme}). These are examples of revised decision criteria; the gains across rounds include other edits.
@@ -82,3 +82,32 @@ On PARSEME (Figure~\ref{fig:judge-parseme}), some closed seeds over-accept candi
 \end{table}
 
 Table~\ref{tab:calib} compares each closed procedure with its thresholds as written and after calibration on the 50 training sentences. Calibration helps six of eight closed seeds but changes reflected \umr procedures by at most 0.2 points and can hurt PARSEME (Jev Chinese: 63.4 to 61.4). Reflection has already adjusted the decisions, and refitting thresholds on so little data can overfit. The learned procedure also transfers between deciders: Jev's $V_{10}$, answered by Microsoft-Decision-1, beats Microsoft's own $V_{10}$ in three of four cases (Chinese PARSEME: 57.1 vs.\ 46.0, or 62.0 after calibration). Cascading uncertain decisions to a small LLM is reported in Appendix~\ref{app:cascade}.
+
+%---------------------------------------------------------------------
+% New subsection of the revision (response to the ARR reviews): complete test data, tuned baselines.
+\rev{%
+\subsection{Complete Test Data and Baselines Given the Same Gold}
+\label{sec:res-full}
+
+The comparisons above use test samples and a baseline that sees no gold. Here every system is evaluated on complete test data (\S\ref{sec:setup}), and five direct-generation annotators receive the same 50 gold sentences as reflection, through GEPA prompt optimization or as few-shot examples.
+
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{\input{tables/tuned_umr}}
+\caption{\rev{\umr on whole test documents with the released gold: official \jm{} / AnCast++. Baselines generate one document per call with the whole guideline. $^{\downarrow}$ / $^{\uparrow}$: significantly below / above our reflected procedure on \jm{} (paired bootstrap over test sentences, 95\%); unmarked: no significant difference. Baseline cells and their marks are single runs. $^\dagger$Reflection on training documents annotated like the test documents, in two cross-text folds (Appendix~\ref{app:ablation}); with the baselines' 50 sentences: 32.8 / 30.3.}}
+\label{tab:tuned-umr}
+\end{table*}
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{\input{tables/tuned_parseme}}
+\caption{\rev{PARSEME MWE-based F1 on the full official test files (3,462 Chinese / 3,965 English sentences). Baselines: mean of three runs, 50 sentences per call (OpenAI models) or 200 (Claude models). Ours: Jev 1.13 after ten rounds, GPT-6-luna after five, from the audited seed.}}
+\label{tab:tuned-parseme}
+\end{table}
+
+\paragraph{\umr} Table~\ref{tab:tuned-umr} gives the results. Our final procedure scores 40.7 (Chinese) and 34.4 (English) with Jev, above the best shared-task system scored on the same documents (36.4 and 27.3). Reflection's gain over the audited seed is significant in both languages (paired bootstrap: Chinese $+6.5$, 95\% interval 5.1--7.8; English $+2.9$, 1.2--4.7); the English gain requires training documents annotated like the test documents (Appendix~\ref{app:ablation}). Against the baselines on the official metric: (i) every model reading only the guideline is below the procedure, significantly so except Sonnet 5.5 in English; (ii) no small or medium model reaches the procedure after GEPA or few-shot (10--26 points lower in Chinese; lower or not significantly different in English); (iii) GEPA on the two largest models is below the procedure in Chinese and at or above it in English; (iv) the two largest models with few-shot examples are above it, by 1.5--4.9 points in Chinese and 5.5--6.0 in English, at up to 15 times the cost per pass (Appendix~\ref{app:tuned}). AnCast++, which ignores the node-to-token alignment, ranks large models higher; in Chinese, reflection improves the procedure under both metrics (29.8 $\to$ 35.0 on AnCast++). \todo{PENDING-UMRSTAB-MAIN}
+
+\todo{PENDING-PARSEME-PARA}
+}% end \rev

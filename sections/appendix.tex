@@ -68,3 +68,114 @@ Microsoft-Decision-1 (closed) & 0.19 & 0.07 & 0.01 & 0.01 \\
 \end{table}
 
 \input{sections/appendix_earlier}
+
+%=====================================================================
+% New appendices of the revision (response to the ARR reviews). Whole sections are new; set in blue through \rev.
+\rev{%
+\section{Baselines given the same gold: details}
+\label{app:tuned}
+
+\paragraph{Conditions.} \emph{Guideline}: the untuned task text of the submission's baseline. \emph{+ GEPA}: the task text is replaced by an instruction optimized with DSPy GEPA on the 50 training sentences, with the annotator model itself producing the annotations and Claude Sonnet 5.5 as GEPA's reflection model (budget of 80 metric calls; 36 for gpt-6.1-terra on PARSEME). GPT-6.1-sol uses the instruction optimized with Sonnet. \emph{+ few-shot}: the task text is followed by the same 50 training sentences with their gold annotation. Every call carries the whole guideline. A \umr call holds one whole test document. A PARSEME call holds 5 sentences on the 100-sentence sample; on the full test file it holds 50 sentences for the OpenAI models and 200 for the Claude models. All baseline calls were made through the providers' subscriptions or APIs without a second attempt: an output the scorer rejects is scored as it is.
+
+\paragraph{PARSEME on the 100-sentence sample.} Table~\ref{tab:tuned-sample} repeats the comparison on the balanced sample of the main tables. Half of its sentences contain an expression, so false alarms weigh much less there than on the full file, and all systems score higher. GEPA overfits the 50 sentences on PARSEME (training F 84--97, sample test 51--76) and lowers Sonnet and Haiku in English.
+
+\begin{table}[h]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{Chinese} & \multicolumn{3}{c}{English} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Annotator & guid. & GEPA & few-shot & guid. & GEPA & few-shot \\
+\midrule
+Sonnet 5.5 & 19.8 & 60.0 & 62.1 & 57.9 & 51.4 & 54.5 \\
+GPT-6.1-sol & 50.0 & 73.3 & 80.0 & 75.6 & 73.4 & 76.1 \\
+Haiku 5.5 & 22.5 & 56.2 & 37.0 & 59.1 & 51.4 & 63.9 \\
+gpt-6.1-terra & 44.0 & 75.5 & 78.6 & 66.7 & 67.7 & 68.2 \\
+gpt-6-luna & 13.8 & 62.5 & 31.4 & 41.3 & 53.8 & 50.0 \\
+\midrule
+Ours, Jev 1.13 (closed) & \multicolumn{3}{c}{46.0} & \multicolumn{3}{c}{57.1} \\
+Ours, GPT-6-luna (fragment) & \multicolumn{3}{c}{75.5} & \multicolumn{3}{c}{58.1} \\
+\bottomrule
+\end{tabular}}
+\caption{\rev{PARSEME MWE-based F1 on the 100-sentence balanced test sample, 5 sentences per call. Our rows are the reflected procedures of Table~\ref{tab:tuned-parseme} scored on the sample.}}
+\label{tab:tuned-sample}
+\end{table}
+
+\todo{PENDING-BATCHING}
+
+\paragraph{Stability of the \umr baselines.} Table~\ref{tab:tuned-umr} and its significance marks show one run per baseline. \todo{PENDING-UMRSTAB}
+
+\paragraph{Cost.} Table~\ref{tab:tuned-cost} gives the cost of one pass over the \umr test documents. The procedure holds no guideline at run time: its prompts are 41.7k characters in seven files (Chinese) with about 1,500 lines of code, and one request is about 2.8k tokens; it makes 43 requests per Chinese sentence. A baseline call holds the whole guideline (366k characters) plus the GEPA instruction (17--22k characters) or the 50 examples: 177k tokens per call with GEPA and 227k with few-shot (Sonnet, Chinese). Over the Chinese test set the procedure reads more tokens (28.4M against 2.7--3.4M for Sonnet) and costs less, because of the decision model's price. Tuning costs, once: one reflection run about \$1.4 of decision calls and about \$11 of Sonnet 5.5 as the reflector (list price), against \$53.5 (Chinese) and \$40.8 (English) for GEPA with Sonnet; few-shot needs none.
+
+\begin{table}[h]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+System & zh & en \\
+\midrule
+Ours, Jev 1.13 (reflected) & 1.19 & 0.15--0.17 \\
+GPT-6.1-sol, guideline & 5.21 & 1.09 \\
+Sonnet 5.5 + GEPA & 12.84 & 4.44 \\
+Sonnet 5.5 + few-shot & 17.87 & 4.65 \\
+\bottomrule
+\end{tabular}
+\caption{\rev{Cost (USD) of one pass over the \umr test documents (236 Chinese / 95 English sentences). Jev and GPT-6.1-sol: amounts charged; Sonnet: list cost recorded in the call logs (run on a subscription).}}
+\label{tab:tuned-cost}
+\end{table}
+
+%=====================================================================
+\section{Sources of the improvement, seeds and transfer}
+\label{app:ablation}
+
+\paragraph{Three effects, one model.} Table~\ref{tab:ablation} separates condensing the guideline, running it as a procedure, and reflection, with Claude Haiku 5.5 throughout (\umr, \jm{}, on the test sample of five-sentence chunks, so not comparable with Table~\ref{tab:tuned-umr}). Condensing the guideline into the seed's instructions adds 2 / 10 points (Chinese / English), running the same instructions as a procedure 10 / 3, and reflection 12 / 4.
+
+\begin{table}[h]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Condition (Haiku 5.5) & zh & en \\
+\midrule
+Whole guideline, one call & 8.3 & 15.8 \\
+The seed's instructions in one prompt & 10.4 & 26.2 \\
+The same instructions run as a procedure ($V_0$) & 20.9 & 28.8 \\
+After reflection ($V_{10}$) & 33.2 & 32.6 \\
+\bottomrule
+\end{tabular}
+\caption{\rev{\umr test \jm{} F1 of one model under four conditions (test sample of the main tables).}}
+\label{tab:ablation}
+\end{table}
+
+\paragraph{Imperfect seeds.} We compare the submitted seed, which had real defects, with the seed audited against the guideline, on the whole Chinese \umr test documents with Jev: 32.7 against 34.5 before reflection and 37.0 against 36.6 after ten rounds, so reflection recovers the gap. In English two thirds of it are recovered (31.5 against 32.8); the remainder is rule-node tooling (the lemmatizer) that reflection does not rebuild. On PARSEME the audit matters more, because it changes the candidate rules: the submitted seed's rules proposed 69\% (English) and 74\% (Chinese) of the training expressions, the audited ones 88\% and 82\%, and the seed's score on the full English test file rises from 8.4 to 31.2. A candidate that the code does not propose cannot be recovered by a later decision; reflection edited the candidate rules 2--6 times per PARSEME run but does not rebuild a weak rule node.
+
+\paragraph{What reflection changes.} In the final Chinese \umr procedure (34.0 $\to$ 40.7), reflection rewrote 105 option descriptions, changed ten thresholds, and added and removed three of 332 options each; the decomposition is unchanged. The gain comes from labels and conventions: entity concepts and types, aspect, and spurious document-level coreference (707 relations before, 74 after, 68 in gold). Core arguments, reentrancy and temporal relations improve little.
+
+\paragraph{Another decision model, other data.} The procedure reflected with Jev, with its decisions answered by Microsoft-Decision-1 without further reflection, scores 34.9 (Chinese) / 32.4 (English) on the whole \umr test documents, against 35.2 / 32.2 for the procedure reflected with Microsoft-Decision-1 itself. Three repetitions of every seed and final version without the answer cache differ by at most 0.2 \jm{} (Chinese \umr), 0.7 (English \umr) and 0.9 F (PARSEME). Reflection on a second, disjoint sample of 50 training sentences gains 3.6 points in Chinese instead of 6.6: the size of the gain depends on the sample, its direction does not. In the ten-round closed chains, where every edit is measured, all 12 chains improve; the unstable chains are in fragment mode, where edits are accepted unmeasured.
+
+\paragraph{English \umr and the training documents.} Reflection learns the conventions of the sentences it is given, so it helps only if they are annotated like the test set. Of the 580 released English training documents, 15 are annotated at all three levels, and those that share no text with the test set follow a different convention: for example they align every \texttt{name} node to its tokens (49 of 49), whereas the test documents align 20 of 124. With the 50 training sentences of Appendix~\ref{app:data}, reflection learns the convention that the test set penalizes and brings no gain (32.6 before, 32.8 after); the decision trace let us locate this cause. To test the method on English, we repeated reflection on training documents that follow the test convention. They overlap in text with some test documents, so we use two folds in which no procedure is tested on a text it was trained on (fold A: trained on \texttt{english\_umr-0001} and \texttt{0003}, tested on test documents 0005 and 0007; fold B: trained on \texttt{english\_umr-0005}, tested on 0006 and 0008). Here reflection improves English from 31.9 to 34.4, the number marked $\dagger$ in Table~\ref{tab:tuned-umr}. This is not the shared task's standard setting; with the baselines' 50 sentences the procedure scores 32.8 / 30.3.
+
+%=====================================================================
+\section{A third scheme: RST discourse parsing}
+\label{app:rst}
+
+To test a fuzzier and highly recursive scheme, we applied the framework to RST discourse parsing on GCDT \citep{peng2022gcdt} (five test documents, gold EDUs, original Parseval micro F1). Execution, traces and the reflection loop were reused unchanged; only the instruction files and rule nodes of a top-down procedure (split a span, decide nuclearity and relation, recurse) were written anew. Table~\ref{tab:rst} gives the results. Reflection on 25 gold subtrees improves all three scores on unseen documents for \$0.10, but GPT-6.1-sol reading the whole guideline, one call per document, is far stronger and at the level of the second human annotator. Decisions that need the whole document decompose less well than the sentence-level decisions of \umr and PARSEME.
+
+\begin{table}[h]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+System & Span & Nuc. & Rel. \\
+\midrule
+Ours, Jev 1.13, seed & 63.7 & 32.8 & 23.1 \\
+Ours, Jev 1.13, reflected & 65.0 & 36.6 & 27.6 \\
+GPT-6.1-sol + full guideline & 84.1 & 68.1 & 59.5 \\
+Second annotator vs.\ gold & 84.3 & 66.2 & 57.8 \\
+\bottomrule
+\end{tabular}
+\caption{\rev{RST parsing on five GCDT test documents (gold EDUs; Parseval micro F1).}}
+\label{tab:rst}
+\end{table}
+}% end \rev

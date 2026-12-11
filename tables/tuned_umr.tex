@@ -1,0 +1,18 @@
+% Table G of the author response (Dec 2026): single runs; marks from a paired bootstrap over test sentences.
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{Chinese (15 documents, 236 sentences)} & \multicolumn{3}{c}{English (4 documents, 95 sentences)} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Annotator & guideline & + GEPA & + few-shot & guideline & + GEPA & + few-shot \\
+\midrule
+Sonnet 5.5 & 24.0$^{\downarrow}$ / 32.9 & 37.6$^{\downarrow}$ / 42.4 & 45.6$^{\uparrow}$ / 42.5 & 31.0 / 45.4 & 39.5$^{\uparrow}$ / 50.9 & 39.9$^{\uparrow}$ / 52.3 \\
+GPT-6.1-sol & 22.6$^{\downarrow}$ / 30.8 & 34.3$^{\downarrow}$ / 42.8 & 42.2$^{\uparrow}$ / 42.0 & 28.3$^{\downarrow}$ / 43.6 & 37.5 / 54.4 & 40.4$^{\uparrow}$ / 56.1 \\
+Haiku 5.5 & 10.7$^{\downarrow}$ / 17.7 & 30.4$^{\downarrow}$ / 33.9 & 26.6$^{\downarrow}$ / 33.2 & 27.6$^{\downarrow}$ / 41.8 & 33.9 / 48.4 & 24.8$^{\downarrow}$ / 37.2 \\
+gpt-6.1-terra & 14.2$^{\downarrow}$ / 28.2 & 26.9$^{\downarrow}$ / 43.7 & 30.9$^{\downarrow}$ / 39.1 & 19.0$^{\downarrow}$ / 41.4 & 29.7$^{\downarrow}$ / 53.1 & 34.1 / 52.4 \\
+gpt-6-luna & 5.1$^{\downarrow}$ / 14.9 & 14.8$^{\downarrow}$ / 26.8 & 22.6$^{\downarrow}$ / 33.8 & 11.8$^{\downarrow}$ / 40.8 & 11.0$^{\downarrow}$ / 43.8 & 11.1$^{\downarrow}$ / 46.9 \\
+\midrule
+Best shared-task system & \multicolumn{3}{c}{36.4$^{\downarrow}$ / 30.9} & \multicolumn{3}{c}{27.3$^{\downarrow}$ / 33.2} \\
+Ours (Jev 1.13), audited seed, no gold & \multicolumn{3}{c}{34.0 / 29.8} & \multicolumn{3}{c}{31.9 / 30.1} \\
+Ours (Jev 1.13), reflection on the 50 & \multicolumn{3}{c}{\textbf{40.7 / 35.0}} & \multicolumn{3}{c}{\textbf{34.4$^{\dagger}$ / 28.2$^{\dagger}$}} \\
+\bottomrule
+\end{tabular}

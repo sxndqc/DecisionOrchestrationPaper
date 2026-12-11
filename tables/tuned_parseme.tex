@@ -1,0 +1,17 @@
+% generated from runs/full/*/score.json (mean of the runs of each cell)
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{Chinese} & \multicolumn{3}{c}{English} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Annotator & guid. & GEPA & few-shot & guid. & GEPA & few-shot \\
+\midrule
+Sonnet 5.5 & 9.1 & 43.6 & 45.0 & 45.5 & 49.2 & 48.4 \\
+GPT-6.1-sol & 32.5 & 62.1 & 63.5 & 49.6 & 53.8 & 51.3 \\
+Haiku 5.5 & 9.0 & 48.5 & 27.8 & -- & -- & -- \\
+gpt-6.1-terra & 34.2 & 64.6 & 62.9 & 50.1 & 49.8 & 50.9 \\
+gpt-6-luna & 8.8 & 50.1 & 27.3 & 35.3 & 39.6 & 38.6 \\
+\midrule
+Ours, Jev 1.13 (closed) & \multicolumn{3}{c}{41.8} & \multicolumn{3}{c}{43.3} \\
+Ours, GPT-6-luna (fragment) & \multicolumn{3}{c}{\textbf{57.8}} & \multicolumn{3}{c}{43.2} \\
+\bottomrule
+\end{tabular}

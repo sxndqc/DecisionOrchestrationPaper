@@ -65,11 +65,11 @@ For simple labeling, the guideline fits into the prompt \citep{gilardi2023chatgp
 
 We propose \textbf{decision orchestration} (Figure~\ref{fig:overview}), which compiles annotation guidelines into executable steps. Code enforces the output format, annotation inventory and structural constraints; models are consulted only at decision nodes, each with the part of the guideline it needs. Each node returns either a \emph{fragment}, a schema-checked annotation from an LLM, or a \emph{decision}, probabilities over candidate annotations from a decision model \citep{typesafe2026jev,openai2026decisions,microsoft2026decision}. Each step is explicit and logged, allowing a reflector LLM to trace errors to the very steps that produced them and revise the responsible skills or the harness itself. This enables recursive self-improvement (RSI) of the procedure without changing model weights.
 
-To our knowledge, this is the first work to annotate complex schemes step by step along their guidelines, and we show that it pays twice: (1) errors are diagnosable and can be fixed where they arise, and (2) with very little data, RSI makes the procedure much better than the guideline it started from and than a frontier model given the whole guideline. 
+\rev{\citet{chun2024pipeline} parse \umr with a pipeline that bridges \amr and \umr through rule-based conversion. Ours decomposes the annotation task itself along the decisions of its guideline and revises those steps from a few annotations without training;} to our knowledge, this is the first work to annotate complex schemes step by step along their guidelines \rev{in this sense}, and we show that it pays twice: (1) errors are diagnosable and can be fixed where they arise, and (2) with very little data, RSI makes the procedure much better than the \rev{seed} it started from and\rev{, in Chinese,} than a frontier model given the whole guideline. 
 
 % We experiment small LLMs (Claude Haiku 5.5 and GPT-6-luna) and fast \& cheap decision models that output only probabilities (Jev, the OpenAI Decisions API, Microsoft-Decision-1), with a mid-size reflector (Claude Sonnet 5.5). We test on samples of two complex benchmarks, each in Chinese and English: the test sets of the 2026 UMR parsing shared task \citep{zeman2026umrst} and PARSEME verbal multiword expressions \citep{ramisch2018parseme,ramisch2020parseme}, starting from seeds written from the guidelines alone, with no examples. 
 
-We evaluate the framework with small LLMs and decision models on Chinese and English UMR parsing \citep{stepanek2026first} and PARSEME verbal multiword expressions \citep{ramisch2018parseme,ramisch2020parseme}. Reflection with a few dozen annotated sentences improves most procedures across the two tasks and languages. 
+We evaluate the framework with small LLMs and decision models on Chinese and English UMR parsing \citep{stepanek2026first} and PARSEME verbal multiword expressions \citep{ramisch2018parseme,ramisch2020parseme}. Reflection with a few dozen annotated sentences improves most procedures across the two tasks and languages. \rev{We also give the same sentences to five direct-generation baselines, through prompt optimization and as few-shot examples, and evaluate all systems on whole test documents and full test files (\S\ref{sec:res-full}).} 
 
 % TODO: Not fixed yet.
 
@@ -81,7 +81,7 @@ Our contributions are threefold:
 Decision orchestration combines code-enforced constraints with local model judgments. Explicit decision traces support moderation through targeted revisions to skills and the harness, enabling recursive self-improvement without changing model weights.
 
 \item \textbf{Improvement with minimal supervision.}
-Reflection using only a few dozen sentences outperforms simply-prompted larger model baselines, indicating the framework's great ability in effectively learn from scarce examples.
+Reflection using only a few dozen sentences outperforms simply-prompted larger model baselines \rev{in Chinese on both tasks}, indicating the framework's great ability in effectively learn from scarce examples. \rev{Against baselines tuned on the same sentences, no small or medium model surpasses the procedure on \umr, while the largest models with few-shot examples do; on PARSEME, tuned large and medium models are better, and in English so is the untuned large model (\S\ref{sec:res-full}).}
 
 \item \textbf{An analysis of how procedures improve and fail.}
 We trace errors to candidate generation, model judgments and structural rules, and examine the revisions made during reflection. The analysis reveals both concrete opportunities for improvement and limits that local model decisions alone cannot overcome.
@@ -96,4 +96,4 @@ We trace errors to candidate generation, model judgments and structural rules, a
 % \end{itemize}
 
 
-These results suggest that LLMs can learn an annotation scheme from its instructions and a few dozen gold sentences, keep improving as new gold arrives, and that the models doing the annotating need not be frontier models: even simple decision models can serve.
+These results suggest that LLMs can learn an annotation scheme from its instructions and a few dozen gold sentences, keep improving as new gold arrives, and that the models doing the annotating need not be frontier models: even simple decision models can serve\rev{, at a fraction of the cost of a tuned frontier model where the latter is more accurate}.
