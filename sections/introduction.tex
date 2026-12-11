@@ -81,7 +81,7 @@ Our contributions are threefold:
 Decision orchestration combines code-enforced constraints with local model judgments. Explicit decision traces support moderation through targeted revisions to skills and the harness, enabling recursive self-improvement without changing model weights.
 
 \item \textbf{Improvement with minimal supervision.}
-Reflection using only a few dozen sentences outperforms simply-prompted larger model baselines \rev{in Chinese on both tasks}, indicating the framework's great ability in effectively learn from scarce examples. \rev{Against baselines tuned on the same sentences, no small or medium model surpasses the procedure on \umr, while the largest models with few-shot examples do; on PARSEME, tuned large and medium models are better, and in English so is the untuned large model (\S\ref{sec:res-full}).}
+Reflection using only a few dozen sentences outperforms simply-prompted larger model baselines \rev{in Chinese on both tasks}, indicating the framework's great ability in effectively learn from scarce examples. \rev{Against baselines tuned on the same sentences, no small or medium model surpasses the procedure on \umr, while the largest models with few-shot examples do; on PARSEME, the tuned GPT-6.1-sol and gpt-6.1-terra are better than our procedures in Chinese, and in English so is every baseline model except gpt-6-luna, tuned or not (\S\ref{sec:res-full}).}
 
 \item \textbf{An analysis of how procedures improve and fail.}
 We trace errors to candidate generation, model judgments and structural rules, and examine the revisions made during reflection. The analysis reveals both concrete opportunities for improvement and limits that local model decisions alone cannot overcome.

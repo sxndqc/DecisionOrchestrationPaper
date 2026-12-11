@@ -102,9 +102,28 @@ Ours, GPT-6-luna (fragment) & \multicolumn{3}{c}{75.5} & \multicolumn{3}{c}{58.1
 \label{tab:tuned-sample}
 \end{table}
 
-\todo{PENDING-BATCHING}
+\paragraph{Sentences per call on PARSEME.} A baseline call holds the guideline and a batch of test sentences. On the full test files the OpenAI models annotate 50 sentences per call and the Claude models 200, each in three runs (Table~\ref{tab:tuned-parseme}); no call failed or returned an empty answer, and no 200-sentence call stopped midway, though the second half of a call yields about 10\% fewer expressions than the first. Table~\ref{tab:tuned-batch} repeats the Claude runs once with 50 sentences per call. Sonnet 5.5 gains 3--6 points in Chinese; the other cells move by at most 2.6 points, and no comparison with our procedures changes: both models remain below the fragment procedure in Chinese (57.8) and above both procedures in English. On the 100-sentence sample, one run each with 100, 50 and 5 sentences per call differ by up to 13 points per cell in no consistent direction (e.g., Sonnet 5.5 with Chinese few-shot: 47.8, 61.1, 56.5), and a second run with 5 per call differs from Table~\ref{tab:tuned-sample} by up to 10 points; this is why we compare systems on the full files.
 
-\paragraph{Stability of the \umr baselines.} Table~\ref{tab:tuned-umr} and its significance marks show one run per baseline. \todo{PENDING-UMRSTAB}
+\begin{table}[h]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{\begin{tabular}{@{}llcccccc@{}}
+\toprule
+ & & \multicolumn{3}{c}{Chinese} & \multicolumn{3}{c}{English} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Annotator & per call & guid. & GEPA & few-shot & guid. & GEPA & few-shot \\
+\midrule
+Sonnet 5.5 & 200 & 9.0 & 43.0 & 42.6 & 45.8 & 49.7 & 49.6 \\
+ & 50 & 12.3 & 47.3 & 48.2 & 48.4 & 49.9 & 48.6 \\
+Haiku 5.5 & 200 & 10.4 & 47.3 & 26.8 & 49.3 & 49.3 & 49.3 \\
+ & 50 & 12.3 & 48.8 & 28.4 & 49.4 & 51.5 & 48.6 \\
+\bottomrule
+\end{tabular}}
+\caption{\rev{PARSEME MWE-based F1 on the full test files by sentences per call: mean of three runs (200) and one run (50).}}
+\label{tab:tuned-batch}
+\end{table}
+
+\paragraph{Stability of the \umr baselines.} Table~\ref{tab:tuned-umr} and its significance marks show one run per baseline. We ran every baseline three times. The three-run means of GPT-6.1-sol, gpt-6.1-terra and Sonnet 5.5 are within 2.9 points of their cells in Table~\ref{tab:tuned-umr} (Sonnet 5.5: within 2.2; its runs differ by at most 1.6 points). Haiku 5.5 and gpt-6-luna vary more. For Haiku 5.5 with GEPA the means are 25.6 (Chinese; cell 30.4) and 30.3 (English, runs 26.2--35.4; cell 33.9), and in its other conditions 0.1--3.6 points from the cells; for gpt-6-luna with English few-shot the mean is 16.6 (cell 11.1). All their means remain below the procedure. One cell could change its mark: GPT-6.1-sol with GEPA in English (cell 37.5, unmarked; other runs 38.9, 39.3, 40.8), which is covered by ``at or above'' in \S\ref{sec:res-full}.
 
 \paragraph{Cost.} Table~\ref{tab:tuned-cost} gives the cost of one pass over the \umr test documents. The procedure holds no guideline at run time: its prompts are 41.7k characters in seven files (Chinese) with about 1,500 lines of code, and one request is about 2.8k tokens; it makes 43 requests per Chinese sentence. A baseline call holds the whole guideline (366k characters) plus the GEPA instruction (17--22k characters) or the 50 examples: 177k tokens per call with GEPA and 227k with few-shot (Sonnet, Chinese). Over the Chinese test set the procedure reads more tokens (28.4M against 2.7--3.4M for Sonnet) and costs less, because of the decision model's price. Tuning costs, once: one reflection run about \$1.4 of decision calls and about \$11 of Sonnet 5.5 as the reflector (list price), against \$53.5 (Chinese) and \$40.8 (English) for GEPA with Sonnet; few-shot needs none.
 
